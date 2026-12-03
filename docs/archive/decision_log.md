@@ -2182,3 +2182,38 @@ PPG retraining: rejected on scope and compute.
 - "Active phase: none" stays until Task 1 starts; it changes together with its test.
 - Driver version in CLAUDE.md §5 updated to the installed 621.24.
 - No `src/`, `app/`, `tests/`, `reports/` or `data/` file changed.
+
+### 2026-12-03 — Phase 10 deviations register D1–D10, pre-declared before any Phase 10 training
+
+**Decision.** The owner decided to handle every gap found after Amendment 2 (the final
+amendment, `ec277db`) as a pre-declared DEVIATION. Each one is written in
+`docs/DEVIATIONS_PHASE10.md` and committed before any script it affects runs. Ten
+deviations are declared, each answering an item of the independent review reported with
+Amendment 2:
+- **D1** "adds little" needs simultaneous Bonferroni upper bounds. *(HARDER)*
+- **D2** triggered permutation tests use the full 10-fold, 30-epoch procedure. *(HARDER)*
+- **D3** a spatial mean replaces `AdaptiveAvgPool2d`, only if the deterministic-mode error
+  occurs. *(NEUTRAL)*
+- **D4** the PPG probability conversion is cross-fitted on the saved outer OOF
+  predictions. *(NEUTRAL)*
+- **D5** all six Phase 4.5 candidates are reported; the headline is the selected model,
+  noted as selected. *(HARDER)*
+- **D6** "adds value over demographics" and "clinically viable" are named separately.
+  *(NEUTRAL)*
+- **D7** three-outcome rule for sensitivity in 10C and 10E. *(NEUTRAL)*
+- **D8** 3 outer-refit seeds in 10A; the 10E configuration is fixed to Task 1's.
+  *(NEUTRAL)*
+- **D9** training data resident on the GPU, augmentation on the GPU. *(NEUTRAL)*
+- **D10** all training through a resumable batch runner, tested for exact resumption.
+  *(NEUTRAL)*
+
+**Rationale.** The last-amendment rule forbids changing thresholds. Declaring the
+handling of each known gap before the affected code runs keeps it from being a post-hoc
+choice. No threshold in `docs/PREREG_PHASE10.md` changes.
+
+**Alternatives considered.** Recording each deviation only in the sub-phase results, as
+the last-amendment rule minimally requires. Not chosen: the owner wants the handling
+fixed in advance.
+
+**Consequences.** The register is committed before any Phase 10 training. Its NOTES
+section records, append-only, what happened when each deviation was applied.
