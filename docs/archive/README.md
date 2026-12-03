@@ -33,6 +33,15 @@ them (9D and 9E) briefly had their own files, `phase9d_predeclaration.md` and
 remain in git history and nothing in them is lost. See the DECISION LOG entry of
 2026-09-21.
 
+`CLAUDE_phases_0-9_detail.md` was created on **2026-12-03**, when CLAUDE.md stood at
+**118,185 characters** against the 120,000 limit with Phase 10 about to open. It holds,
+verbatim, the long-form text CLAUDE.md carried for the closed phases 0–9: every phase
+block with its task-by-task checkbox annotations, the earlier CURRENT STATE and section 2
+narrative, section 4's Phase 1 detail, the old section 5, and the 2026-12-03 Session Log.
+CLAUDE.md keeps every checkbox, a short summary per phase and a `§` pointer. A script
+verified that every non-blank line removed from or changed in CLAUDE.md is present
+verbatim in the new file (470 lines, 0 missing). See the DECISION LOG entry of 2026-12-03.
+
 `superseded_claims.md` and `corrections.md` are **cross-cutting collections**. Every
 block in them also stands in its original place: in `CLAUDE.md` section 2 (the claim
 set) or in `decision_log.md` (the entry that made the change). Neither file is the only

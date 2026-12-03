@@ -1819,3 +1819,116 @@ thing the R² rule exists to avoid, and it would have been the same error in rev
 9 amended; `docs/archive/predeclarations.md` created; `docs/archive/README.md` and the
 CLAUDE.md archive table updated; three tests added (235 passing). **Nothing under
 `data/interim/` was touched and no recorded result, interval, band or verdict changed.**
+
+### 2026-09-25 — The rename-and-documentation pass, and the two snapshot commits before it (logged retroactively on 2026-12-03)
+
+**Decision.** Rename every phase-named file to a content-first name and add a code map.
+This was done on 2026-09-25 in three commits, none of which wrote a DECISION LOG entry at
+the time. This entry records them after the fact, from `git show` on each commit. Nothing
+was re-run to write it.
+
+- **`ba65a44`** (2026-09-25 03:35, "Pre-rename baseline snapshot"). Two files.
+  `app/backend/sample_data/01_mixed_start_here.csv` was rewritten with its floats cut to
+  about nine significant digits (for example `0.676163708334112` → `0.676163708`), and
+  `tests/test_phase1.py` gained one blank line. The commit message calls both
+  "pre-existing unrelated working-tree changes".
+- **`9f7099d`** (2026-09-25 19:19, "Pre-rename baseline snapshot: pending report/data
+  updates"). Five files, and **not** path updates from the rename: no file path changes
+  in any of its hunks, and the reports still cite the old script names.
+  - **The sample CSV** went back to full precision, byte for byte. Its blob after this
+    commit is `ae70324`, the same blob it had before `ba65a44`, so across the two
+    snapshots the sample file is unchanged. The truncation looks like a spreadsheet
+    re-save. That cause is inferred from the digit pattern; it was not verified.
+  - **Four reports** were committed as regenerated outputs.
+  - `reports/phase6_audit_harness.md` §7: 15/15 → **19/19** known-truth verdicts, 12/12 →
+    **13/13** injected faults, runtime 1.0 → 3.1 min, four deep-model rows added, and the
+    "not validated end to end" bullet removed. That brings the report up to the Phase 6.5
+    Task 3 result the RESULTS LOG already records (19/19, 13/13).
+  - `reports/phase4_5_deep.md` and `reports/final_results.md`: every deep-PPG row changed.
+    The best deep model is now **speccnn 660 nm at 1.107 g/dL** (it was speccnn
+    four-wavelength 1.111). Sex-probe accuracies moved, but all stay below the 57% base
+    rate, so "learned sex? no" is unchanged.
+  - `reports/phase9d_power.md`: the india→italy spec-gain SE moved 0.0588 → 0.0609, so
+    **MDE(80%) 0.165 → 0.171**, MDE(90%) 0.191 → 0.197, power at the margin 40% → 38%, and
+    the ratio to the margin 1.6× → 1.7×. italy→india moved only in the fourth decimal of
+    its SE (0.1120 → 0.1119); its MDE is still 0.314.
+- **`6dc96cc`** (2026-09-25 20:25, "Rename phase-named files to content-first names; add
+  docs/CODE_MAP.md"). It renamed **66 scripts** in `scripts/` to lead with what they
+  compute, with the phase tag kept as a suffix (for example `phase6_5_image_cnn.py` →
+  `image_cnn_baseline_phase6_5.py`). It renamed **8 audit-check modules** in
+  `src/hemosight/audit/` to `check1_leakage_duplicates.py` … `check8_ceiling_analysis.py`.
+  It updated imports, `reproduce_all.py`'s stage table, CLAUDE.md's citations, audit
+  provenance strings and `reports/*.md`. It added **`docs/CODE_MAP.md`**, which holds the
+  directory map, the checks table, the result-to-script table and the full old-to-new
+  mapping. In `docs/archive/` the only change was one pointer line per file to the code
+  map. 132 files changed: 74 renames, 57 modifications, 1 addition.
+
+**Rationale.** File names led with a phase number, which told a cold reader when a file
+was written but not what it does. The two snapshots made the pre-rename tree recoverable.
+
+**What 9f7099d leaves open — flagged, not resolved.** Two committed report numbers now
+differ from the record. **Deep-PPG best MAE**: the reports say **1.107**, while the
+RESULTS LOG, the DECISION LOG and CLAUDE.md section 2 say **1.113**.
+**india→italy MDE(80%)**: `reports/phase9d_power.md` says **0.171**, while the RESULTS LOG
+and CLAUDE.md say **0.165**. No RESULTS LOG entry records the regenerated values. The
+likely cause is a re-run of the deep-PPG training and of the cross-site predictions that
+feed Phase 9D, with GPU nondeterminism. That cause is unverified. The JSONs under
+`data/interim/phase4_5/` and `data/interim/phase9d/` were rewritten again at 20:15–20:16
+the same evening, after `9f7099d`. **No verdict depends on the difference**:
+1.107 and 1.113 are both NOT VIABLE against sex alone at 0.831, and 0.165 and 0.171 are
+both UNDERPOWERED against the 0.10 margin. **Nothing was re-run or re-recorded on
+2026-12-03.** The owner decides whether to log the regenerated values as results or to
+regenerate the reports from the recorded runs.
+
+**Alternatives considered.** Not recorded at the time. Writing a dated entry for
+2026-09-25 now, marked retroactive, was preferred to leaving the pass unlogged.
+
+**Consequences.** Old names cited anywhere in the archive resolve through
+`docs/CODE_MAP.md`. The archive itself was not rewritten.
+
+### 2026-12-03 — CLAUDE.md condensed: phases 0–9 long-form text archived verbatim, stale items corrected
+
+**Decision.** Move the long-form text of the closed phases 0–9 out of CLAUDE.md, verbatim,
+into the new `docs/archive/CLAUDE_phases_0-9_detail.md`, and replace each moved block
+with a short summary and a `§` pointer. The blocks moved are each phase's checkbox
+annotations, rationales and superseded plan text; the STATE AT A GLANCE table; the
+earlier CURRENT STATE and section 2 narratives; section 4's Phase 1 detail; the old
+section 5; and the uncommitted 2026-12-03 Session Log. **Every checkbox stays in
+CLAUDE.md with its tick state and task wording**, and only the italic `*(…)*` annotation
+after it moved. The four multi-line pre-declaration summaries (9A, 9C, 9D, 9E) were cut
+to the one line plus pointer that section 9 prescribes. Every threshold number in them
+was kept, and the verbatim blocks were already in `predeclarations.md`.
+
+**Rationale.** CLAUDE.md was 118,185 characters against the 120,000 limit enforced by
+`tests/test_docs.py::test_claude_md_fits_in_context`, with Phase 10 about to open.
+
+**Verification.** A throwaway script (not committed) checked three things. Every
+archived block is a verbatim substring of the old file. All **470** non-blank lines
+removed from or changed in CLAUDE.md are present verbatim in the archive file, with
+**0 missing**. All 34 `§` pointers resolve to a heading in it. **CLAUDE.md went from
+118,185 to about 75,700 characters.** The owner's target was under 60,000. It was **not
+met**, because the 218 checkbox lines alone are about 26,000 characters and the owner
+asked for every checkbox to stay unchanged. That instruction was given priority over the
+target. The 44,000+ characters of headroom left are still ample for Phase 10.
+
+**Stale items corrected in the same pass.**
+- CURRENT STATE is dated 2026-12-03.
+- The Phase 0 git annotation now says everything is committed.
+- Phase 6 Task 3's "seven pages" now notes **eight page components on ten routes**. Only
+  Glossary (8A) was added later; CaseStudy was one of the original seven (`git log` shows
+  it in `3f4883f`). The brief said both were added later; the repository says otherwise.
+- Section 5 drops Three.js / react-three-fiber, which were never in
+  `app/frontend/package.json`, and adds GSAP, which is used.
+- Section 5 now names `graphify-out/`, `logs/`, `notebooks/` and
+  `src/hemosight/audit/checks/`.
+- CURRENT STATE says the old paper draft PDF will not be used. **The PDF is not in the
+  repository root**, as the brief assumed. The drafts sit outside the repository, in the
+  sibling `HemoSight project/` folder, and the note says so.
+
+**Alternatives considered.**
+- *Removing superseded checkbox lines to reach 60,000*: rejected, against the owner's
+  explicit instruction.
+- *Raising the 120,000 limit*: rejected for the reason recorded on 2026-09-21.
+
+**Consequences.** `docs/archive/README.md` describes the new file. No analysis code,
+results JSON, report, app code or test changed.
