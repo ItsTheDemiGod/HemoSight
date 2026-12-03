@@ -1075,3 +1075,190 @@ collapse. Only the precision claimed for the magnitude changes. `india→italy`'
 specificity interval [0.323, 0.516] lies **entirely below** the pre-declared 0.50 floor,
 which strengthens rather than weakens that half of the finding. **No verdict changes.
 Status: confirmed.**
+
+### 2026-12-04 — Phase 10 Task 1: deterministic 10-seed cross-site image CNN (PREREG A2-15)
+**Supersedes, in part:** "2026-09-17 — Phase 9A Task 1: imaging within-site and cross-site,
+reported separately" (its cross-site rows and its sentence "No seed satisfies both
+pre-declared floors in either direction"), and the cause left open in "2026-09-17 — Phase
+9A: cross-site image-CNN predictions are NOT REPRODUCIBLE to the documented tolerance
+(observation)". Both old entries stand where they are; this entry adds to them and does
+not overwrite them.
+
+**Config.**
+- Code: `hemosight.runner` (job `task1`), `scripts/task1_reproducibility_phase10.py` →
+  `data/interim/phase10_task1/analysis.json`, `reports/phase10_task1_reproducibility.md`.
+  Training code at commit `0f56292`.
+- Design: Phase 9A cross-site ResNet-18, exactly as `icnn.cross_site` / `fit_one`.
+  Train on every subject of one site for 30 epochs, batch 32, AdamW 1e-4, OneCycle to
+  3e-4, geometric augmentation only. Seed values 20260911 + s, **s = 0..9** (Phase 9A used
+  s = 0..2).
+- Deterministic kernels; data resident on the GPU (D9); per-epoch checkpoints (D10). D3
+  was **not** needed.
+- Hardware: RTX 4060 Laptop, driver 621.24, CUDA 12.6, torch 2.14.0+cu126.
+- Run: 20 units in **2 sessions** of 10 minutes with a 30 s cooldown, 927 s wall, ≈ 155
+  s of GPU training. One unit (`india_to_italy/seed02`) hit the budget mid-training,
+  paused at an epoch boundary and resumed in session 2.
+- Operating point, margin and bootstrap exactly as Phase 9A: highest specificity at
+  sensitivity ≥ 0.90, chosen on the training-site predictions; margin = CNN minus an age +
+  sex ridge, on sensitivity; 2,000 subject resamples, seed 20260911.
+
+**Data.** Eyes-Defy, 216 subjects. Italy → India tests on 95 (68 anaemic, 27 not); India →
+Italy tests on 121 (23 anaemic, 98 not).
+
+**Determinism (A2-15).** Seed 0 re-run into a separate folder: max |difference| **0.0
+g/dL** in both directions (tolerance 1e-5). PASS.
+
+**Metrics, Italy → India.**
+- **Counts, seed-averaged prediction:** **30 / 68 anaemic flagged** (per seed 18–50),
+  **25 / 27 non-anaemic cleared** (per seed 18–26).
+- Seed mean ± SD [min–max]:
+  - MAE 1.838 ± 0.137 [1.580–2.049];
+  - AUROC 0.710 ± 0.018;
+  - sensitivity 0.429 ± 0.152 [0.265–0.735];
+  - specificity 0.852 ± 0.108;
+  - margin −0.218 ± 0.152.
+- Seed-averaged prediction [95% CI]:
+  - MAE 1.805 [1.565, 2.064];
+  - AUROC 0.739 [0.632, 0.835];
+  - sensitivity 0.441 [0.323, 0.559];
+  - specificity 0.926 [0.810, 1.000];
+  - margin −0.206 [−0.343, −0.077].
+- Screening verdict **NOT USEFUL** (Phase 9A: 27/68 and 26/27, NOT USEFUL).
+
+**Metrics, India → Italy.**
+- **Counts, seed-averaged prediction:** **22 / 23 anaemic flagged** (per seed 16–22),
+  **39 / 98 non-anaemic cleared** (per seed 27–66).
+- Seed mean ± SD [min–max]:
+  - MAE 2.012 ± 0.181 [1.693–2.361];
+  - AUROC 0.817 ± 0.032;
+  - sensitivity 0.878 ± 0.096 [0.696–0.957];
+  - specificity 0.456 ± 0.148 [0.276–0.673];
+  - margin −0.122 ± 0.096.
+- Seed-averaged prediction [95% CI]:
+  - MAE 1.987 [1.780, 2.192];
+  - AUROC 0.845 [0.750, 0.931];
+  - sensitivity 0.957 [0.857, 1.000];
+  - specificity 0.398 [0.299, 0.500];
+  - margin −0.043 [−0.143, 0.000].
+- Screening verdict **NOT USEFUL** (Phase 9A: 21/23 and 41/98, NOT USEFUL).
+
+**Verdict-change rule (A2-15), seed mean vs recorded Phase 9A.**
+- **Italy → India:** no threshold crossed (MAE bands, sensitivity 0.90, specificity floor
+  0.50, margin 0.10: all NO).
+- **India → Italy: two thresholds crossed.**
+  - **MAE 2.0 g/dL: YES.** Phase 9A 1.882 → seed mean 2.012. The band moves from MARGINAL
+    to above 2.0, by 0.012 g/dL. The seed-averaged prediction gives 1.987, with a CI
+    [1.780, 2.192] that spans 2.0.
+  - **Sensitivity 0.90: YES.** 0.913 → 0.878.
+  - MAE 1.0, specificity 0.50, margin 0.10: NO.
+
+  Both crossings are **against the model**. The screening verdict stays **NOT USEFUL**.
+  Before, it failed the specificity floor only; on the seed mean it now fails both
+  floors. Under the rule, the recorded cross-site MAE band for India → Italy is
+  superseded: **MARGINAL → above 2.0 on the 10-seed mean, at the boundary.**
+
+**Per-seed floors.** **1 of 20 seed × direction runs meets both floors:** India → Italy
+seed 6 (sensitivity 0.913 = 21/23, specificity 0.520 = 51/98). It still loses to age +
+sex on the margin (−0.087), so its per-seed verdict would be MARGINAL, never USEFUL. Phase
+9A's "No seed satisfies both pre-declared floors in either direction" was true of its
+three seeds and **is not true of ten**. No seed in either direction clears the 0.10
+margin; the largest is +0.088 (Italy → India, seed 9).
+
+**Seed spread vs the 2026-09-17 observation.** Max − min per-seed MAE is **0.468 g/dL**
+(Italy → India) and **0.668 g/dL** (India → Italy), against the 0.17 g/dL run-to-run
+difference recorded on 2026-09-17.
+- **What is established:** with deterministic kernels, the same seed reproduces bit for
+  bit, so run-to-run variation is now zero.
+- **What is also established:** the variation *between seeds* of single-site training is
+  3–4× larger than that old run-to-run figure. Three seeds (Phase 9A) were too few to pin
+  down per-seed behaviour.
+- **What is not separated:** this run changed both the kernels (deterministic) and where
+  the augmentation arithmetic runs (GPU, D9). Which of the two removed the old run-to-run
+  variation is not isolated.
+
+The same seed values 0–2 give MAE 1.896 / 1.924 / 1.843 here (Italy → India) against
+2.198 / 2.045 / 1.845 in `cross_site_predictions.csv`. That CSV is a non-deterministic
+regeneration dated 2026-09-25 19:50, not the 2026-09-17 run that `screening.json` scored.
+
+**Interpretation.** The cross-site failure **reproduces and is not a knife edge** in
+either direction:
+- Italy → India still misses most anaemic subjects (30/68 flagged).
+- India → Italy still refers most non-anaemic subjects (59/98 needlessly referred) and
+  never beats age + sex on the margin.
+
+The per-seed counts move a lot (18–50 of 68 flagged). That is why counts from a single
+seed, or three, should not be quoted as the result. The 10-seed seed-averaged counts are
+the reproducible figures. **Status: confirmed.**
+
+### 2026-12-04 — Mismatch resolved: deep-PPG best MAE, 1.107 (report) vs 1.113 (log)
+**Supersedes, in part:** "2026-09-11 — Phase 4.5: deep models on raw PPG", the `speccnn` 660 nm row (1.113), for
+the purpose of saying which value the current code produces. The old entry stands.
+
+**Config.** `scripts/deep_ppg_report_phase4_5.py` and `scripts/final_results_report_phase5.py`
+re-run on 2026-12-03 from the saved `data/interim/phase4_5/deep_results.json`, with no
+model run.
+
+**Metric.**
+- The current code and JSON produce **1.107** (`/best/mae_g_dl` = 1.10664,
+  `conditions/660nm_only/speccnn`). Both reports already showed it, and regeneration
+  changed nothing.
+- **Why it differs from 1.113:** `deep_results.json` was rewritten on 2026-09-25 at
+  20:16, when the deep sweep was re-run during the rename pass. The sweep trains on the
+  GPU without deterministic kernels. The same sweep gave **1.113** on 2026-09-11 (the
+  logged value) and **1.111** in the Phase 5 reproduction run (logged 2026-09-11, "Phase 5
+  TASKS 2-4", as within the 0.0069 seed SD). 1.107 is a third realisation of the same non-deterministic run.
+- **A different quantity also reads 1.113:** the 10-seed-averaged selected model
+  (`phase5_deep_model.csv`, `phase5_deep_model_regeneration.json`
+  `real_mae_seed_averaged` = **1.1126**, recorded 1.1124). This is the value CLAUDE.md
+  and `reports/phase9a_screening_metrics.md` quote.
+
+**Interpretation.**
+- Neither 1.107 nor 1.113 is a "wrong" sweep value: the spread (0.006) is inside the
+  recorded seed SD.
+- **For the paper, quote 1.113 as the 10-seed average of the selected model.** It is an
+  aggregate, and it is what every downstream PPG analysis (9A, 9D, 10B via D5) uses.
+  Describe 1.107–1.113 as the range of single sweep runs.
+- No verdict changes: every value is far above sex alone (0.831).
+
+**Status: confirmed.**
+
+### 2026-12-04 — Mismatch resolved: india→italy cross-site MDE, 0.171 (report) vs 0.165 (log)
+**Supersedes, in part:** "2026-09-20 — Phase 9D: minimum detectable effect for each arm's
+deciding comparison", the India → Italy row
+(MDE 0.165, SE 0.0588, 40% power), for the purpose of saying which value the current code
+produces. The old entry stands.
+
+**Config.** `scripts/power_analysis_report_phase9d.py` and
+`scripts/final_results_report_phase5.py` re-run on 2026-12-03 from the saved
+`data/interim/phase9d/power.json`, with no recomputation.
+
+**Metric.**
+- The current code and JSON produce **0.171** (SE 0.0609, MDE80 0.17065, 38% power).
+- **Why it differs from 0.165:** `scripts/power_analysis_phase9d.py` computes the
+  cross-site bootstrap SE from `data/interim/phase9a/cross_site_predictions.csv`. That
+  file was **regenerated on 2026-09-25 at 19:50** by the cross-site CNN, which was not
+  deterministic then, and 9D was re-run on it.
+- The 0.165 was computed on 2026-09-20 from the earlier predictions. Unlike its
+  within-site and PPG parts, the 9D script's cross-site part has no assertion tying it to
+  a recorded value, so the change went unflagged.
+- Same cause as the 2026-09-17 non-reproducibility entry. **No code change is involved.**
+
+**Regeneration result.**
+- `reports/final_results.md` was **stale**: it still said 0.165 (40% power) while its
+  source JSON said 0.171. It now says 0.171 (38%). This is the only change in any
+  regenerated report.
+- **Still stale:** `reports/phase9a_screening_metrics.md` line 232 still reads "0.165
+  for india_to_italy (40%)". That number is a hard-coded literal in
+  `scripts/screening_reframe_report_phase9a.py` (line 383), not read from JSON. Left
+  unedited, because the session forbade hand-edits; flagged for publication cleanup.
+
+**Interpretation.**
+- The two MDEs are two realisations of the same non-deterministic predictions; neither
+  is more correct.
+- The verdict is **UNDERPOWERED** under both (MDE > 0.10).
+- A reproducible MDE now needs recomputing on the Task 1 deterministic predictions. That
+  is not done here.
+- `data/interim/phase9e/required_n.json` (2026-09-21) was built on the 0.165-era
+  predictions.
+
+**Status: confirmed.**

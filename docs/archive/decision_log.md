@@ -2217,3 +2217,56 @@ fixed in advance.
 
 **Consequences.** The register is committed before any Phase 10 training. Its NOTES
 section records, append-only, what happened when each deviation was applied.
+
+### 2026-12-04 — Phase 10 Task 1 complete: gates passed, D3 not triggered, cross-site CNN reproduces under determinism
+
+**Decision.** Task 1 (PREREG A2-15) is complete and ticked. The next sub-phase is **10C**.
+CURRENT STATE returns to "Active phase: none — next: 10C", and
+`tests/test_docs.py::test_closed_phase_predeclarations_are_not_inline` is updated in the
+same edit.
+
+**What was done, in order.**
+- `docs/DEVIATIONS_PHASE10.md` (D1–D10) was committed in `d15bc8b`, before any training.
+- **Gate A (D3):** one deterministic-mode step of the unmodified Phase 9A ResNet-18 raised
+  no error on torch 2.14.0+cu126. **D3 was not triggered**, and the architecture is
+  exactly Phase 9A's.
+- **Gate B (D10):** shuffled labels. A run interrupted after epoch 12 and resumed in a new
+  process, and a repeated uninterrupted run, both match the uninterrupted run with max
+  |difference| **0.0 g/dL**. PASS.
+- The runner and its tests were committed in `0f56292`.
+- Task 1 ran as 20 units in **2 sessions** of 10 minutes with a 30 s cooldown (927 s
+  wall, ≈ 155 s of GPU training). One unit paused mid-training at the budget and resumed
+  exactly.
+- The determinism re-run of seed 0 matched with max |difference| 0.0 g/dL in both
+  directions.
+
+**Results** (RESULTS LOG 2026-12-04, Task 1):
+- Italy → India flags 30/68 anaemic subjects and clears 25/27, with no verdict-change
+  threshold crossed.
+- India → Italy flags 22/23 and clears 39/98. Two thresholds are crossed, both against
+  the model: seed-mean MAE 2.012 > 2.0, and sensitivity 0.878 < 0.90.
+- The screening verdict is NOT USEFUL in both directions, unchanged.
+- One India → Italy seed meets both floors but fails the margin, which supersedes Phase
+  9A's "no seed satisfies both floors".
+
+**Also resolved** (RESULTS LOG 2026-12-04, two entries):
+- Deep-PPG 1.107 vs 1.113, and India → Italy MDE 0.171 vs 0.165. Both pairs are
+  realisations of non-deterministic GPU runs, regenerated on 2026-09-25. No code change
+  is involved.
+- Regenerating all 21 report stages from saved JSON changed one line:
+  `final_results.md` 0.165 → 0.171.
+- A hard-coded 0.165 remains in `scripts/screening_reframe_report_phase9a.py` and is left
+  for publication cleanup.
+
+**Rationale.** A2-15 required the transfer finding's CNN arm to reproduce before it leads
+the paper. It now does: bit-exact, with 10 seeds.
+
+**Alternatives considered.** None; the procedure was pre-declared.
+
+**Consequences.**
+- For the paper, quote cross-site counts as 10-seed seed-averaged values. The per-seed
+  range is wide: 18–50 of 68 flagged.
+- The "27 of 68 / 41 missed" counts in CLAUDE.md and the write-up rules are the Phase 9A
+  3-seed values. They remain on the record, and the owner decides which counts lead.
+- A reproducible cross-site MDE would need recomputing on the Task 1 predictions. That
+  was not done.

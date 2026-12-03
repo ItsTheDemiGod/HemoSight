@@ -21,11 +21,13 @@ rename/documentation pass.
 project?". The evidence behind every statement here is in `docs/archive/`.*
 Full detail: `docs/archive/CLAUDE_phases_0-9_detail.md` §CURRENT STATE.
 
-**Active phase: none — the project is RE-OPENED (2026-12-03) for Phase 10, which sits
-between sub-phases.** Phase 10, *clinical-utility fortification*, makes the central
+**Active phase: none — next: 10C. The project is RE-OPENED (2026-12-03) for Phase 10;
+Task 1 closed 2026-12-04.** Phase 10, *clinical-utility fortification*, makes the central
 claim "statistically real but clinically useless" independent of any one model and of
 MAE alone. **10.0 Groundwork, Amendment 1 and Amendment 2 (the final amendment) are
-complete; Task 1 (reproducibility) is next and has not started.** Every Phase 10
+complete, and so is Task 1 (reproducibility); 10C is next and has not started.**
+Pre-declared deviations D1–D10 are in **`docs/DEVIATIONS_PHASE10.md`**, committed
+before any Phase 10 training. Every Phase 10
 threshold is frozen in **`docs/PREREG_PHASE10.md`**, committed before any Phase 10
 analysis code existed; §9 holds Amendment 1 (the 17 freeze issues) and Amendment 2,
 after which problems are reported as dated DEVIATIONS, never as amendments. This supersedes the
@@ -33,7 +35,7 @@ earlier "nothing further should be built" position by the owner's decision (DECI
 LOG 2026-12-03). Phases 0–9F remain closed and unchanged. Flutter (original-plan
 Phase 10) remains 🔴 SUPERSEDED. *(The words "Active phase: none" are asserted by
 `tests/test_docs.py::test_closed_phase_predeclarations_are_not_inline`. The session
-that starts Task 1 must amend that test and this line together.)*
+that starts 10C must amend that test and this line together.)*
 
 **Paper direction (owner decision, 2026-12-03; DECISION LOG "Paper direction set").** The
 target is a journal paper.
@@ -51,9 +53,10 @@ target is a journal paper.
 | | |
 | --- | --- |
 | Phases complete | 0, 1, 1.5, 2, 2.5, 3 (closed at gate), 3.5 (closed at gate), 4, 4.5, 5, 6, 6.5, 7, 8A, 8B, 9A, 9B, 9C, 9D, 9E, 9F |
-| Phase 10 (opened 2026-12-03) | 10.0 Groundwork ✅; 10.0a Amendment 1 ✅ (all 17 §8 issues resolved, `docs/PREREG_PHASE10.md` §9); 10.0b Amendment 2 ✅ (final). **Task 1, 10C, 10A, 10C add-on, 10B, external re-implementation audit, 10D, 10E (conditional): not started.** Thresholds in `docs/PREREG_PHASE10.md` |
-| Next | **Next: Task 1 reproducibility (Amendment 2, A2-15), then 10C.** |
-| Open plan items | **10**: Phase 10's revised task list (section 6), 10E conditional on data access. In phases 0–9F every unticked box is 🔴 SUPERSEDED or ⛔ BLOCKED; the gate or blocker is in its phase's summary |
+| Phase 10 (opened 2026-12-03) | 10.0 Groundwork ✅; 10.0a Amendment 1 ✅ (all 17 §8 issues resolved, `docs/PREREG_PHASE10.md` §9); 10.0b Amendment 2 ✅ (final); Task 1 reproducibility ✅ (2026-12-04). **10C, 10A, 10C add-on, 10B, external re-implementation audit, 10D, 10E (conditional): not started.** Thresholds in `docs/PREREG_PHASE10.md` |
+| Next | **Next: 10C cross-site recalibration.** |
+| Task 1 (Phase 10, 2026-12-04) | Cross-site CNN **reproduces bit-exactly** (seed re-run diff 0.0) over 10 deterministic seeds. Italy→India **flags 30 of 68 anaemic, clears 25 of 27**; India→Italy **flags 22 of 23, clears 39 of 98**; both NOT USEFUL, unchanged. Seed-to-seed MAE spread 0.47 / 0.67 g/dL (`reports/phase10_task1_reproducibility.md`) |
+| Open plan items | **9**: Phase 10's revised task list (section 6), 10E conditional on data access. In phases 0–9F every unticked box is 🔴 SUPERSEDED or ⛔ BLOCKED; the gate or blocker is in its phase's summary |
 | Imaging arm | 🔴 **CLOSED, FINAL**: four representations refuted, each with a measured mechanism. Phase 9A: within site the image beats site+sex+age (+0.192 specificity at matched sensitivity, CI [+0.114, +0.276]); cross-site it **flags 27 of 68 anaemic subjects and misses 41** (sensitivity 0.397, 95% CI [0.278, 0.514]). Not deployable, for the cross-site reason |
 | PPG arm | 🔴 **NOT VIABLE**: negative R²; sex alone beats it by 30%. As a screening task NNS is 15.8 vs 14.0 for referring everybody |
 | Conventional CNN baseline (§3) | ✅ ResNet-18, Phase 6.5: MAE 1.301, MARGINAL; site + sex + age alone 1.273 |
@@ -750,7 +753,10 @@ is confirmed with `scripts/check_gpu.py` before 10A. Results go to
   ➡ Owner decisions, with original wording and effect on claim survival per item: `docs/PREREG_PHASE10.md` §9, Amendment 1.
 - [x] 10.0b Pre-registration Amendment 2 (final): three-outcome rule, paper direction, revised order, Task 1 and conditional 10E pre-declared, GPU timing benchmark (timing only, shuffled labels)
   ➡ `docs/PREREG_PHASE10.md` §9, Amendment 2. Order and wording changed by DECISION LOG 2026-12-03 "Paper direction set"; the 10A–10D task wording below keeps its original text, updated only where Amendment 2 changed it.
-- [ ] Task 1 Reproducibility: deterministic 10-seed cross-site image CNN, both directions (A2-15); regenerate all reports from saved JSON; resolve the 1.107 / 1.113 and 0.171 / 0.165 mismatches
+- [x] Task 1 Reproducibility: deterministic 10-seed cross-site image CNN, both directions (A2-15); regenerate all reports from saved JSON; resolve the 1.107 / 1.113 and 0.171 / 0.165 mismatches
+  ➡ Counts first, seed-averaged over 10 seeds: **Italy→India flags 30/68 anaemic (per seed 18–50) and clears 25/27**; sensitivity 0.441 [0.323, 0.559], MAE 1.805 [1.565, 2.064]. **India→Italy flags 22/23 and clears 39/98**; specificity 0.398 [0.299, 0.500], MAE 1.987 [1.780, 2.192]. Both NOT USEFUL, as in 9A.
+  Verdict-change rule: Italy→India no threshold crossed; India→Italy seed-mean MAE 2.012 crosses 2.0 and sensitivity 0.878 crosses 0.90, **both against the model**. Seed re-run diff 0.0 g/dL; seed-to-seed MAE spread 0.47 / 0.67 g/dL vs the 0.17 run-to-run figure of 2026-09-17. 1 of 20 seed runs meets both floors but fails the margin.
+  Mismatches: 1.107 and 0.171 are what current code + JSON produce; both pairs are non-deterministic GPU re-runs from 2026-09-25 (RESULTS LOG 2026-12-04). `reports/phase10_task1_reproducibility.md`.
 - [ ] 10C Cross-site recalibration: threshold-only and prior-shift, on 10 + 10 target-site subjects (5 + 5 and 15 + 15 secondary), both directions; primary model mean CIELAB + ridge (A2-4 to A2-6) *(was: "threshold-only and intercept + threshold, on n = 10 / 20 / 30")*
 - [ ] 10A Model breadth: colour-feature, fine-tuned CNN (ResNet-18, EfficientNet-B0) and frozen foundation-model families, each ± site + age + sex, on the Phase 6.5 folds vs the same demographic baselines; image only, no PPG training (A2-2, A2-8)
 - [ ] 10C add-on: the best 10A image model under the identical 10C rules; never changes the primary 10C verdict (A2-3)
