@@ -21,13 +21,24 @@ rename/documentation pass.
 project?". The evidence behind every statement here is in `docs/archive/`.*
 Full detail: `docs/archive/CLAUDE_phases_0-9_detail.md` §CURRENT STATE.
 
-**Active phase: none. Every phase in section 6 is closed. What remains is the
-write-up.**
+**Active phase: none — the project is RE-OPENED (2026-12-03) for Phase 10, which sits
+between sub-phases.** Phase 10, *clinical-utility fortification*, makes the central
+claim "statistically real but clinically useless" independent of any one model and of
+MAE alone. **10.0 Groundwork is complete. 10A has not started and waits for the
+owner.** Every 10A–10D threshold is frozen in **`docs/PREREG_PHASE10.md`**, committed
+before any Phase 10 code existed. §8 of that file lists 17 open issues found at freeze,
+for the owner to settle before the sub-phase each one affects. This supersedes the
+earlier "nothing further should be built" position by the owner's decision (DECISION
+LOG 2026-12-03). Phases 0–9F remain closed and unchanged. Flutter (original-plan
+Phase 10) remains 🔴 SUPERSEDED. *(The words "Active phase: none" are asserted by
+`tests/test_docs.py::test_closed_phase_predeclarations_are_not_inline`. The session
+that starts 10A must amend that test and this line together.)*
 
 | | |
 | --- | --- |
 | Phases complete | 0, 1, 1.5, 2, 2.5, 3 (closed at gate), 3.5 (closed at gate), 4, 4.5, 5, 6, 6.5, 7, 8A, 8B, 9A, 9B, 9C, 9D, 9E, 9F |
-| Open plan items | **0**. Every unticked box is 🔴 SUPERSEDED or ⛔ BLOCKED; the gate or blocker is in its phase's summary |
+| Phase 10 (opened 2026-12-03) | 10.0 Groundwork ✅. **10A model breadth, 10B clinical utility, 10C cross-site recalibration, 10D audit check 9: not started.** Thresholds in `docs/PREREG_PHASE10.md` |
+| Open plan items | **4**: Phase 10's 10A–10D. In phases 0–9F every unticked box is 🔴 SUPERSEDED or ⛔ BLOCKED; the gate or blocker is in its phase's summary |
 | Imaging arm | 🔴 **CLOSED, FINAL**: four representations refuted, each with a measured mechanism. Phase 9A: within site the image beats site+sex+age (+0.192 specificity at matched sensitivity, CI [+0.114, +0.276]); cross-site it **flags 27 of 68 anaemic subjects and misses 41** (sensitivity 0.397, 95% CI [0.278, 0.514]). Not deployable, for the cross-site reason |
 | PPG arm | 🔴 **NOT VIABLE**: negative R²; sex alone beats it by 30%. As a screening task NNS is 15.8 vs 14.0 for referring everybody |
 | Conventional CNN baseline (§3) | ✅ ResNet-18, Phase 6.5: MAE 1.301, MARGINAL; site + sex + age alone 1.273 |
@@ -379,7 +390,8 @@ and its output exists on disk.
 > (task-by-task annotations, rationale, superseded plan text). The phase-by-phase status
 > table (STATE AT A GLANCE, audit 2026-09-12) is archived with it. Full detail: `docs/archive/CLAUDE_phases_0-9_detail.md` §Section 6: state at a glance.
 >
-> **Open work in the whole plan: none.** What remains is the write-up.
+> **Open work: Phase 10, sub-phases 10A–10D (opened 2026-12-03),** with thresholds frozen in
+> `docs/PREREG_PHASE10.md`. The write-up follows Phase 10. Phases 0–9F have no open work.
 >
 > ⚠️ **The write-up must carry the Phase 9A correction**: the imaging arm's refutation is
 > about **cross-site transfer**, not about the absence of a within-site screening effect.
@@ -707,6 +719,23 @@ and its output exists on disk.
 - [x] Task 1: report **both** italy→india required-n figures side by side wherever the requirement appears, with the rule that selected between them, the R² that triggered it, and the fact that the rule was added mid-run; same treatment for every other comparison the floor decided
 - [x] Task 2: amend the WORKING PROTOCOL so a pre-declaration stays inline only while its phase is active, and moves verbatim to `docs/archive/predeclarations.md` when the phase closes; apply retroactively; verify nothing was lost; enforce by test
 
+### Phase 10: Clinical-utility fortification (opened 2026-12-03)
+
+**Goal.** Make the central claim "statistically real but clinically useless" independent
+of any one model and of MAE alone. **Every question, procedure, metric, pass/fail
+threshold, interpretation rule and stopping rule is in `docs/PREREG_PHASE10.md`**, frozen
+at the commit that added it, before any Phase 10 code existed. Its §8 lists 17 open
+issues found at freeze, for the owner to settle before the sub-phase each one affects.
+Not to be confused with original-plan Phase 10 (Flutter, 🔴 SUPERSEDED, below). The GPU
+is confirmed with `scripts/check_gpu.py` before 10A. Results go to
+`data/interim/phase10*/` and `reports/`.
+
+- [x] 10.0 Groundwork: CLAUDE.md condensed (phases 0–9 detail archived verbatim), stale items fixed, the 2026-09-25 rename pass logged, Phase 10 pre-registered and committed before any code
+- [ ] 10A Model breadth: colour-feature, fine-tuned CNN and frozen foundation-model families, each ± site + age + sex, on the Phase 6.5 / Phase 4 folds vs the same demographic baselines
+- [ ] 10B Clinical utility: decision curves (net benefit, thresholds 0.10–0.40), Bland–Altman limits of agreement, categorical NRI vs demographics-only, calibration per site
+- [ ] 10C Cross-site recalibration: threshold-only and intercept + threshold, on n = 10 / 20 / 30 target-site subjects, both directions
+- [ ] 10D Audit check 9: decision-curve check, shipped only after passing the checks-1–8 validation protocol
+
 ### Phase 6 (original plan): Conformal prediction and abstention (N4)
 
 🔴 **SUPERSEDED**: there is no estimator to wrap in conformal intervals. Full detail: `docs/archive/CLAUDE_phases_0-9_detail.md` §Phase 6 (original plan, N4).
@@ -832,7 +861,7 @@ After completing any task:
 | A phase plan change, a tick, a classification | **CLAUDE.md section 6** |
 | A change to what is done / outstanding / active | **CLAUDE.md, CURRENT STATE** |
 | A change to the claim set or a verdict | **CLAUDE.md section 2** |
-| A pre-declaration for a phase that is **active** | inline in **CLAUDE.md section 6**, under that phase |
+| A pre-declaration for a phase that is **active** | inline in **CLAUDE.md section 6**, under that phase. **Exception: Phase 10's** pre-registration is the standalone `docs/PREREG_PHASE10.md`, frozen at the commit that added it; amendments go to its §9 and the DECISION LOG, keeping both values |
 | A pre-declaration for a phase that has **closed** | the block moves verbatim to `docs/archive/predeclarations.md`; section 6 keeps the heading, **one line** of summary and a pointer |
 
 **CLAUDE.md itself records only the claim set, the constraints, the inventory, the

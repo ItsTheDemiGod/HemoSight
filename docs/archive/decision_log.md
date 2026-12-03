@@ -1932,3 +1932,62 @@ target. The 44,000+ characters of headroom left are still ample for Phase 10.
 
 **Consequences.** `docs/archive/README.md` describes the new file. No analysis code,
 results JSON, report, app code or test changed.
+
+### 2026-12-03 — Phase 10 opened to fortify "statistically real but clinically useless"; pre-registration committed before any Phase 10 code
+
+**Decision.** The owner re-opens the project for **Phase 10, clinical-utility
+fortification**. This supersedes the position recorded since Phase 5 that "nothing further
+should be built", by the owner's decision. Four sub-phases are planned: **10A** model
+breadth (colour-feature, fine-tuned CNN and frozen foundation-model families), **10B**
+clinical utility (decision curves, Bland–Altman, NRI, calibration), **10C** cross-site
+recalibration on small target-site samples, and **10D** audit check 9 (decision curve).
+**Every threshold, procedure, interpretation rule and stopping rule is in
+`docs/PREREG_PHASE10.md`. That file is committed on its own, before any Phase 10 script,
+result or report exists, and pushed to GitHub so the public timestamp is part of the
+evidence.**
+
+**Rationale.** The central claim rests on one image model (ResNet-18, chosen in Phase 6.5
+as "the standard recipe the literature uses", `src/hemosight/baseline/image_cnn.py`, with
+no recorded comparison of alternatives) and on MAE as the main utility metric. Phase 9A
+already showed once that a change of metric can move a verdict. Phase 10 tests whether the
+claim depends on either.
+
+**Deviation from section 9, recorded.** Section 9 puts an active phase's pre-declaration
+inline in CLAUDE.md section 6. Phase 10's lives in the standalone `docs/PREREG_PHASE10.md`,
+as the owner directed, and section 6 points at it. The routing table in section 9 now says
+so. The pre-declaration rule's logic is unchanged: what makes it a pre-declaration is the
+commit that carries it.
+
+**Recorded at freeze, not resolved.** `docs/PREREG_PHASE10.md` §8 lists 17 technical
+issues with the declared values or gaps in the procedure. The most consequential:
+- 10A declares no PPG model families.
+- The selection-aware permutation count for the fine-tuned CNNs is undeclared, and below
+  about 360 permutations no CNN p-value can survive BH correction, so the claim would
+  survive by construction.
+- On PPG, "clinically useful" adds nothing because sex alone is already at 0.831 g/dL.
+- The decision curves need an undeclared rule for converting predicted Hb into a
+  probability.
+- The Bland–Altman ±1.0 g/dL criterion corresponds to an MAE of about 0.41, not to the
+  1.0 VIABLE band.
+- In 10C, recalibration (b) gives the same decision as (a) unless its threshold is fixed
+  in probability units.
+- Italy calibration samples hold only about 2–6 anaemic subjects.
+
+Nothing declared was changed because of these issues. The owner decides each one, and
+each decision is an amendment logged here with both values kept.
+
+**Test interaction, recorded.** `tests/test_docs.py::test_closed_phase_predeclarations_are_not_inline`
+asserts the literal "Active phase: none" in CURRENT STATE. CURRENT STATE now reads "Active
+phase: none — the project is RE-OPENED (2026-12-03) for Phase 10, which sits between
+sub-phases". That is true while 10.0 is done and 10A has not started. The session that
+starts 10A must amend that test and that line in the same commit. Tests were outside this
+session's permitted edits.
+
+**Alternatives considered.**
+- *Pre-registering inline in CLAUDE.md section 6*: not chosen. The owner asked for a
+  standalone file, and it keeps the frozen text out of a file that is edited every phase.
+- *Fixing the §8 issues before freezing*: not done. The owner reserved those decisions.
+
+**Consequences.** CLAUDE.md gains a Phase 10 section in section 6 (10.0 ticked once the
+CLAUDE.md tests passed; 10A–10D unticked), a CURRENT STATE update and a section 9 routing
+row. No analysis code, results JSON, report, app code or test changed.
