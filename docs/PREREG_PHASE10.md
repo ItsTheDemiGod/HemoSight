@@ -110,7 +110,7 @@ family. A model that beats baseline but stays ≥ 1.0 g/dL fits the claim as it 
 (statistically real, clinically useless), and is reported as further support, not as a
 change.
 
-**Stopping rule** *[drafted at freeze]*.
+**Stopping rule** *[drafted at freeze]* [approved by owner 2026-12-03, Amendment 1].
 - If `scripts/check_gpu.py` fails, stop before any training.
 - The family list above is closed: no family or variant is added after any 10A result is
   seen.
@@ -155,7 +155,7 @@ model that meets the decision-curve criterion within site only fits the Phase 9A
 survival condition fails, the claim is weakened, reported first and logged as a
 correction.
 
-**Stopping rule** *[drafted at freeze]*. 10B starts only after 10A's report exists. If any
+**Stopping rule** *[drafted at freeze]* [approved by owner 2026-12-03, Amendment 1]. 10B starts only after 10A's report exists. If any
 model meets a criterion, stop and report before 10C. The model set is fixed by 10A plus
 Phase 9A; nothing is added on seeing 10B results.
 
@@ -193,7 +193,7 @@ transfer"** stands. Each direction is judged and reported separately.
 **Power.** Report power for each comparison, design-based, as in Phase 9D: the minimum
 detectable effect at 80% and 90% power, never retrospective power.
 
-**Stopping rule** *[drafted at freeze]*. Exactly n = 10, 20 and 30 with 200 repeats each.
+**Stopping rule** *[drafted at freeze]* [approved by owner 2026-12-03, Amendment 1]. Exactly n = 10, 20 and 30 with 200 repeats each.
 No other n is added after results are seen. A repeat in which recalibration is undefined
 (for example, no anaemic subject in the calibration sample) is counted and reported,
 never silently redrawn.
@@ -208,7 +208,7 @@ before it ships: known verdicts reproduced, injected faults detected, and the
 negative-control false-positive rate measured and reported. Until then it is not
 registered in `src/hemosight/audit/registry.py`.
 
-**Stopping rule** *[drafted at freeze]*. If check 9 misses a known verdict or an injected
+**Stopping rule** *[drafted at freeze]* [approved by owner 2026-12-03, Amendment 1]. If check 9 misses a known verdict or an injected
 fault, it does not ship, and the failure is recorded.
 
 ## 7. What would change the claim, at a glance
@@ -232,6 +232,7 @@ choice actually made are reported in that sub-phase's results.**
    (conjunctival colour, ImageNet CNNs, DINOv2 / CLIP image embeddings), so the PPG arm
    of 10A has no model list. The "+ site + age + sex" variant also has no site on PPG; the
    variant there can only be "+ age + sex".
+   → Resolved by Amendment 1, §9 item 1.
 2. **The permutation criterion may be unreachable for the expensive families, which
    would make the claim survive by construction.** With selection across ALL families
    inside each permutation, every permutation refits the fine-tuned CNNs (10 folds × 3
@@ -240,32 +241,39 @@ choice actually made are reported in that sub-phase's results.**
    smallest BH threshold is 0.05/18 ≈ 0.0028, so the permutation count must be at least
    about 360 before any p can survive correction. A smaller count makes "beats baseline"
    impossible for the CNN families, whatever their real performance.
+   → Resolved by Amendment 1, §9 item 2.
 3. **The selection-aware p and BH answer different questions.** A selection-aware
    permutation (best model across all families picked inside each draw) produces **one**
    p for the selected model. BH "across all family × variant comparisons" needs **one p
    per comparison**. The procedure has to say which p goes into BH.
+   → Resolved by Amendment 1, §9 item 3.
 4. **The bootstrap-CI half of "beats baseline" is not multiplicity-adjusted.** Only the
    p-value is BH-corrected; each 95% CI stays marginal. If the intent is joint control,
    the CI also needs adjusting.
+   → Resolved by Amendment 1, §9 item 4.
 5. **On the PPG arm, "clinically useful" adds nothing.** Sex alone already reaches
    **0.831 g/dL**, under the 1.0 VIABLE line. Any PPG model that beats the baseline is
    therefore automatically "clinically useful", so a model at 0.80 g/dL, 0.03 g/dL
    better than sex, would weaken the claim. If that is not intended, the criterion needs
    a minimum improvement, for example a Phase 9D-style yardstick.
+   → Resolved by Amendment 1, §9 item 5.
 6. **"ResNet-18 (existing)" conflicts with "hyperparameters by inner CV".** Phase 6.5 used
    fixed hyperparameters (30 epochs, 224 px, batch 32), not inner CV. Either it is re-run
    under inner CV, in which case it is no longer the existing result, or it is reused as
    is, in which case it is tuned differently from its comparators.
+   → Resolved by Amendment 1, §9 item 6.
 7. **The existing "+ demographics" construction leaks slightly.** Phase 6.5's "CNN + site
    + sex + age" fits a ridge on out-of-fold CNN predictions using the same outer folds.
    For outer fold k, the stacker's training rows carry OOF predictions from CNNs that were
    trained on fold k's subjects. A nested construction avoids this.
+   → Resolved by Amendment 1, §9 item 7.
 
 **10B**
 8. **Decision curves need a probability, and the models output g/dL.** How predicted Hb
    becomes P(anaemic) is not declared. One option is logistic regression of WHO status on
    predicted Hb and sex, fitted on training folds; another is a residual-distribution
    model. Net benefit depends on that choice.
+   → Resolved by Amendment 1, §9 item 8.
 9. **The decision-curve criterion has undeclared details.**
    - The threshold grid step is not declared.
    - "At least half of the range" could mean contiguous or total.
@@ -275,6 +283,7 @@ choice actually made are reported in that sub-phase's results.**
      prevalences are 72% (India) and 19% (Italy).
    - The survival condition is defined "in a cross-site evaluation", and **the PPG arm has
      no sites**, so the decision-curve survival condition is undefined for PPG.
+   → Resolved by Amendment 1, §9 item 9.
 10. **The Bland–Altman ±1.0 g/dL criterion is much stricter than the VIABLE band it is
     said to match.** For unbiased normal errors, limits of ±1.0 g/dL need an error SD of
     about 0.51, which is an MAE of about 0.41 g/dL. An MAE of exactly 1.0 corresponds to
@@ -282,12 +291,14 @@ choice actually made are reported in that sub-phase's results.**
     written. A stricter usefulness bar makes "claim survives" easier, which tilts this
     test toward confirming the claim. Also, "best model per arm" has no declared selection
     rule.
+    → Resolved by Amendment 1, §9 item 10.
 11. **NRI and calibration have no pass/fail threshold and no interpretation rule.** The
     rule that classifies a subject for the NRI is also not declared. The plug-in rule
     (predicted Hb < WHO threshold) is the one Phase 9A showed is systematically
     insensitive; the 9A operating point is the alternative. For calibration, it is not
     declared whether "slope and intercept per site" is for predicted Hb against observed
     Hb, or for the converted probabilities (issue 8). PPG has one site.
+    → Resolved by Amendment 1, §9 item 11.
 
 **10C**
 12. **The calibration samples hold very few anaemic subjects in one direction.** Italy
@@ -296,19 +307,23 @@ choice actually made are reported in that sub-phase's results.**
     sensitivity moves in steps of 0.5 down to 0.17. Going the other way, India has 27
     non-anaemic subjects, so at n = 30 specificity is evaluated on about 18 of them per
     repeat. The rule that sets the threshold from the calibration sample is not declared.
+    → Resolved by Amendment 1, §9 item 12.
 13. **Under the current wording, recalibration (b) is the same decision rule as (a).** A
     referral decision from a monotone score is "score > t". Logistic recalibration of the
     intercept (or of intercept and positive slope) is a monotone transform, so the ROC is
     unchanged. If (b)'s threshold is then chosen by the same sensitivity rule, it gives
     exactly (a)'s decision. (b) differs only if its threshold is fixed in probability units
     (refer if P ≥ p*), and p* is not declared.
+    → Resolved by Amendment 1, §9 item 13.
 14. **The 2.5th percentile over 200 repeats is not a confidence interval.** It describes
     variation due to which calibration subjects were drawn from one finite site (95 or
     121 subjects, overlapping draws), not sampling uncertainty about the site's population.
     It should be reported under that name.
+    → Resolved by Amendment 1, §9 item 14.
 15. **The source-site model is not named.** "Train on the source site as in Phase 9A" does
     not say which model: Phase 9A evaluated both the image CNN and the mean-CIELAB ridge
     cross-site.
+    → Resolved by Amendment 1, §9 item 15.
 
 **10D**
 16. **The audit input contract cannot carry what check 9 needs.** The contract is
@@ -316,10 +331,303 @@ choice actually made are reported in that sub-phase's results.**
     no probability column and no demographics-only predictions. Check 9 would need
     issue 8's conversion rule built in, and would need to fit its own demographics-only
     model, as check 3 does.
+    → Resolved by Amendment 1, §9 item 16.
 17. **No ceiling is declared for the negative-control false-positive rate** that check 9
     must stay under to ship. Checks 1–8 together recorded 6 of 160 (3.75%).
+    → Resolved by Amendment 1, §9 item 17.
 
 ## 9. Amendment log
 
 *Empty at freeze. Each entry: date, the value before, the value after, the reason, the
 DECISION LOG entry, and whether any Phase 10 result existed at the time.*
+
+### Amendment 1 (2026-12-03): owner decisions on §8 issues
+
+**Recorded 2026-12-03, before any Phase 10A code exists.** At the commit that carries this
+amendment there is still no `scripts/*phase10*`, no `data/interim/phase10*/`, no
+`reports/phase10*`, and no file under `scripts/` or `src/` that mentions phase 10. **No
+Phase 10 result existed when these decisions were made.** The owner decided all 17 §8
+issues. The decisions are recorded below as given. §1–§8 are unchanged except for one
+appended "→ Resolved by Amendment 1" line under each §8 issue, and an "[approved by owner]"
+tag on each stopping rule drafted at freeze. **Where this amendment conflicts with §1–§8,
+this amendment governs from this commit; the frozen text stays as the record of what was
+declared first.** DECISION LOG entry: 2026-12-03, "PREREG Phase 10 Amendment 1".
+
+**The four stopping rules marked *[drafted at freeze]*** in §3, §4, §5 and §6 are
+**approved by the owner** as written.
+
+**How "effect on claim survival" is judged.** It is judged against the frozen wording in
+§1–§8. **EASIER** means the amended rule makes "the claim survives" more likely than the
+frozen rule did; **HARDER** means less likely; **NEUTRAL** means no direction.
+
+---
+
+**Item 1: PPG model families (10A)**
+- *Original:* "Families: (i) hand-crafted conjunctival colour features …; (ii) CNNs
+  fine-tuned end to end: ResNet-18 (existing), ResNet-50, EfficientNet-B0; (iii) frozen
+  foundation-model embeddings …" (§3). No PPG family was declared (§8 issue 1).
+- *Amended:* The PPG arm families are:
+  - **(i)** the Phase 4 hand-crafted PPG features (AC/DC per wavelength, ratio-of-ratios,
+    and any morphology features already defined in the Phase 4 code), with **ridge,
+    random forest and gradient boosting** heads;
+  - **(ii)** the existing **Phase 4.5 deep raw-waveform model**;
+  - **(iii)** a **small 1D-CNN** on the same 50 Hz z-scored windows.
+
+  Each family also has a **"+ age + sex"** variant; PPG has no site variable. Same folds
+  as Phase 4 / 4.5.
+- *Reason:* the PPG arm of 10A had no model list.
+- *Effect:* **HARDER.** The PPG claim now has to survive three more model families than
+  it did before (none were declared).
+
+**Item 2: permutation counts**
+- *Original:* "selection-aware permutation p < 0.05, with the whole model selection across
+  ALL families re-run inside each permutation. At least 1,000 permutations for cheap
+  models" (§3). The count for expensive families was undeclared.
+- *Amended:*
+  - **Cheap families get 1,000 label permutations per comparison.** These are:
+    hand-crafted features + ridge / RF / GBM; frozen DINOv2 / CLIP embeddings + ridge;
+    and the PPG hand-crafted families. **Embeddings are extracted once**, since they do
+    not depend on labels, and only the ridge head is refit per permutation.
+  - **Fine-tuned networks** are ResNet-18, ResNet-50, EfficientNet-B0, the PPG 1D-CNN and
+    the PPG deep model. A permutation test is **triggered only** for a comparison whose
+    **marginal bootstrap 95% CI lower bound for the MAE improvement over the best
+    demographic baseline is > 0**.
+  - **When triggered:** run **400 permutations** (floor 1/401 ≈ 0.0025), **1 seed**,
+    hyperparameters **fixed at the selected inner-CV configuration**.
+  - **If a triggered test cannot be completed for compute reasons**, that comparison is
+    recorded as **UNRESOLVED** and **counts AGAINST the claim**. The claim may not be
+    reported as surviving while any triggered comparison is unresolved.
+  - **Non-triggered fine-tuned comparisons** get **p = 1** for BH purposes and are
+    recorded as "not triggered".
+- *Reason:* §8 issue 2. Without a declared count, the fine-tuned families could never
+  reach BH significance, so the claim would survive by construction.
+- *Effect:* **HARDER.** The fine-tuned families can now reach significance (the 0.0025
+  floor is below the ≈ 0.0028 smallest BH threshold), and an unresolved test now counts
+  against the claim. Skipping a non-triggered test costs nothing, because such a
+  comparison already fails the CI half of the gate.
+
+**Item 3: which p enters BH**
+- *Original:* "selection-aware permutation p … Multiple comparisons: Benjamini–Hochberg
+  across all family × variant comparisons" (§3); "BH-adjusted selection-aware p" (§7).
+- *Amended:* **Benjamini–Hochberg (q = 0.05)** is applied to the **per-comparison
+  permutation p-values**: one p per family × variant comparison, **separately per arm**.
+  The **selection-aware best-of-all p** is reported as a **SECONDARY** result, computed
+  over the **cheap families only**, and stated as such.
+- *Reason:* §8 issue 3. One selection-aware p and a BH correction over many comparisons
+  cannot both decide the gate.
+- *Effect:* **HARDER.** A per-comparison p does not pay for selecting the best of all
+  families, so it is smaller than a selection-aware p. That makes "beats baseline" easier
+  for a model to reach.
+
+**Item 4: CI multiplicity**
+- *Original:* "the MAE improvement over the best demographic baseline has a subject-level
+  bootstrap 95% CI (2,000 resamples) whose lower bound is > 0" (§3), unadjusted.
+- *Amended:* The decisive **"beats baseline"** gate is **BH-adjusted p < 0.05 AND
+  marginal 95% CI lower bound > 0**. **Bonferroni-adjusted CIs** (level 1 − 0.05/m, with m
+  the number of comparisons in that arm) are reported alongside for transparency and are
+  **not** used as the gate.
+- *Reason:* §8 issue 4. It is now explicit that multiplicity is controlled on the p side
+  and that the CI gate stays marginal.
+- *Effect:* **NEUTRAL.** The gate keeps the marginal CI exactly as frozen; the
+  Bonferroni CIs are descriptive only.
+
+**Item 5: minimum clinically important improvement**
+- *Original:* "'Clinically useful' (regression) means MAE < 1.0 g/dL, the existing VIABLE
+  band." (§3)
+- *Amended:* "Clinically useful" (regression) = **MAE < 1.0 g/dL AND MAE improvement over
+  the best demographic baseline ≥ 0.25 g/dL with its marginal 95% CI lower bound > 0**.
+  Applies to **both arms**. *Owner's justification:* 0.25 g/dL is a quarter of the
+  narrowest (1.0 g/dL wide) WHO severity band, and it exceeds the Phase 9D minimum
+  detectable effects (0.181 imaging, 0.137 PPG), so the study has power to detect it.
+- *Reason:* §8 issue 5. On PPG, sex alone (0.831 g/dL) already sits under the VIABLE
+  line, so "MAE < 1.0" added nothing there.
+- *Effect:* **EASIER.** A model must now also clear a 0.25 g/dL improvement to count as
+  useful. On imaging this is already implied by MAE < 1.0 against the 1.273 baseline, so
+  the change bites only on PPG, where a useful model now needs MAE ≤ 0.581 g/dL.
+
+**Item 6: ResNet-18**
+- *Original:* "ResNet-18 (existing)" alongside "Hyperparameters are chosen by inner CV
+  inside each training fold only" (§3).
+- *Amended:* ResNet-18 is **re-run under the same inner-CV protocol** as the other
+  fine-tuned CNNs. The inner-CV grid for all fine-tuned image CNNs:
+  - learning rate **{1e-4, 3e-4}** × epochs **{15, 30}**;
+  - **one inner subject-grouped split per outer fold**;
+  - batch size the **largest that fits the 8 GB GPU**, recorded.
+
+  The **Phase 6.5 result (1.301 g/dL) is kept** and reported as the historical
+  fixed-hyperparameter result, not overwritten.
+- *Reason:* §8 issue 6. Every fine-tuned network should be tuned the same way.
+- *Effect:* **HARDER.** ResNet-18 now gets tuned, which can only help it.
+
+**Item 7: stacking leak**
+- *Original:* the "+ site + age + sex" variant (§3), built as in Phase 6.5: a ridge on
+  out-of-fold predictions over the same outer folds (§8 issue 7).
+- *Amended:* Every **"+ demographics" variant of a fine-tuned model uses NESTED
+  stacking**:
+  1. within each outer training fold, generate inner out-of-fold predictions;
+  2. fit the ridge stacker (prediction + demographics) on those;
+  3. apply it to the outer test fold.
+
+  **Cheap models take demographics directly as input features.** The **Phase 6.5
+  non-nested value is kept as historical** and its leak is noted.
+- *Reason:* §8 issue 7. The non-nested stacker sees predictions from models that were
+  trained on the test fold.
+- *Effect:* **EASIER**, relative to the frozen construction. Removing a leak that
+  favoured the model makes the "+ demographics" variants look slightly worse. Relative to
+  a leak-free test it is neutral.
+
+**Item 8: Hb to probability**
+- *Original:* undeclared (§8 issue 8). §4 needs threshold probabilities, and the models
+  output g/dL.
+- *Amended:* **P(anaemic) = logistic regression of WHO anaemia status** (13.0 g/dL men,
+  12.0 g/dL women) **on predicted Hb and sex**, fitted **on the training fold only using
+  inner out-of-fold predictions**. A **residual-distribution conversion** is run as a
+  **sensitivity analysis only** and decides no verdict.
+- *Reason:* decision curves, NRI and calibration all need a declared probability.
+- *Effect:* **NEUTRAL.** It fills a gap with a standard, cross-fitted conversion, and the
+  demographics-only comparator is converted the same way.
+
+**Item 9: decision-curve criterion (replaces the §4 rule)**
+- *Original:* "net benefit exceeds all three comparators by ≥ 0.02 over at least half of
+  the 0.10–0.40 range, AND the bootstrap CI of the difference vs the demographics-only
+  model excludes 0 at those thresholds"; and "The claim survives if no model meets the
+  decision-curve criterion in a cross-site evaluation" (§4).
+- *Amended:*
+  - **Grid:** 0.10 to 0.40 in steps of 0.01 (31 points).
+  - **Standardised net benefit:** sNB = NB / prevalence.
+  - **At each grid point:** sNB(model) − max(sNB(refer-all), sNB(refer-none),
+    sNB(demographics-only model)).
+  - **PRIMARY statistic:** the **mean of that difference over the 31 points**.
+  - **"Clinically useful"** if the mean difference is **≥ 0.05** AND its
+    **subject-level bootstrap 95% CI (2,000 resamples) lower bound is > 0**.
+  - **Pointwise curves are descriptive only.**
+  - **Imaging:** the verdict is decided on **CROSS-SITE** evaluation (both directions);
+    within-site results are reported as a qualification.
+  - **PPG (single site):** the verdict is decided on **within-dataset subject-grouped
+    CV**, stated explicitly.
+
+  This **REPLACES** the original "0.02 over half the range" rule.
+- *Reason:* §8 issue 9. The grid, the meaning of "half the range", the pointwise CIs, the
+  prevalence dependence, and the PPG arm (which has no sites) were all undeclared.
+- *Effect:* **HARDER.** PPG now has a decision-curve test that can refute the claim,
+  where before its survival condition was undefined. Standardising by prevalence also
+  lowers the absolute net-benefit bar at the low-prevalence targets (PPG 7.1%, Italy 19%).
+
+**Item 10: Bland–Altman**
+- *Original:* "acceptable agreement if both limits fall within ±1.0 g/dL" (§4); "best
+  model per arm" had no selection rule.
+- *Amended:* **Acceptable agreement = 95% limits-of-agreement half-width ≤ 2.46 g/dL AND
+  |mean bias| ≤ 0.5 g/dL.** *Owner's justification:* an unbiased normal error with MAE 1.0
+  g/dL (the VIABLE line) has limits ≈ ±2.46 g/dL, so the criterion now matches the VIABLE
+  band instead of being stricter. **"Best model per arm" = the lowest pooled out-of-fold
+  MAE among all 10A models.** This choice is optimistic toward the model, and therefore
+  conservative for the claim. Limits are reported with bootstrap CIs.
+- *Reason:* §8 issue 10. The frozen ±1.0 g/dL rule matched an MAE of about 0.41 g/dL,
+  not the VIABLE band.
+- *Effect:* **HARDER.** The limits are loosened from ±1.0 to ±2.46 g/dL, and the
+  optimistic best-model choice makes "acceptable agreement" easier for a model to reach.
+
+**Item 11: NRI and calibration**
+- *Original:* "Categorical NRI at the WHO threshold vs the demographics-only model, with a
+  bootstrap CI" and "Calibration slope and intercept per site"; "NRI and calibration: no
+  pass/fail threshold was declared, so both are reported descriptively" (§4).
+- *Amended:*
+  - **NRI classification rule = the Phase 9A operating point** (highest specificity
+    subject to sensitivity ≥ 0.90, chosen on training folds), **not the plug-in rule**.
+  - **NRI vs the demographics-only model, with a bootstrap 95% CI.** If the **CI lower
+    bound is > 0**, the model "**adds reclassification value**", which **counts AGAINST
+    the claim**.
+  - **Calibration** (slope and intercept, with bootstrap CIs) is computed on the **item-8
+    probabilities**: **per site for imaging, pooled for PPG**. It is **DESCRIPTIVE only**,
+    has no pass/fail, and is used to interpret 10C.
+- *Reason:* §8 issue 11.
+- *Effect:* **HARDER.** NRI turns from descriptive into a new way the claim can be
+  counted against.
+
+**Item 12: calibration sample sizes (10C)**
+- *Original:* "draw a calibration sample of n = 10, 20 and 30 subjects, stratified by
+  anaemia status, 200 repeats each"; "Transfer is recovered if, at n = 30 …" (§5). The
+  threshold rule was undeclared.
+- *Amended:*
+  - **Calibration samples are drawn by class count:** n_pos = n_neg ∈ {5, 10, 15}
+    (anaemic / non-anaemic) from the target site, **PRIMARY size 15 + 15**.
+  - **Threshold rule:** threshold = the score of the **k-th lowest-scoring anaemic
+    subject** in the calibration sample, **k = floor(0.10 × n_pos) + 1**. With n_pos = 5
+    this is the minimum positive score.
+  - **Evaluate on all remaining target-site subjects.**
+  - **The evaluation-set sizes per direction are reported explicitly as a limitation**,
+    with design-based power as in Phase 9D. For example, Italy has 23 − 15 = 8 anaemic
+    left.
+- *Reason:* §8 issue 12. A stratified sample of 30 held only about 6 Italian anaemic
+  subjects, too few to set a threshold aimed at sensitivity ≥ 0.90.
+- *Effect:* **HARDER.** A balanced 15 + 15 draw puts 15 anaemic subjects in every Italian
+  calibration sample instead of about 6, so the threshold can actually be estimated and
+  recovery becomes reachable.
+
+**Item 13: recalibration (b)**
+- *Original:* "(b) the intercept + threshold (logistic recalibration)" (§5).
+- *Amended:* (b) is **replaced** by:
+  1. **intercept-only logistic recalibration on the target calibration sample**;
+  2. then the **SOURCE site's operating point expressed in probability units, p\*** (the
+     probability threshold that gave sensitivity ≥ 0.90 on the source training folds).
+
+  This tests whether **correcting the prevalence shift alone** recovers transfer. **(a)
+  remains the threshold-only rule from item 12.**
+- *Reason:* §8 issue 13. The frozen (b) gave exactly the same decisions as (a).
+- *Effect:* **HARDER.** It turns a duplicate rule into a second, genuinely different
+  route by which transfer can be recovered.
+
+**Item 14: uncertainty in 10C**
+- *Original:* "with the 2.5th percentile of the margin > 0" (§5), taken over the 200
+  repeats.
+- *Amended:*
+  - The spread across the 200 calibration draws is reported as **"calibration-draw
+    variability"**, not as a CI.
+  - **Inferential uncertainty uses nested resampling:** for each of the 200 calibration
+    draws, **200 subject-level bootstrap resamples of the evaluation set**.
+  - The transfer-recovered rule's lower-bound condition uses the **2.5th percentile of
+    this combined distribution** of the specificity margin.
+- *Reason:* §8 issue 14. The spread over calibration draws is not a confidence interval.
+- *Effect:* **EASIER.** The combined distribution adds evaluation-set sampling error, so
+  its 2.5th percentile sits lower, and "transfer recovered" is harder to declare.
+
+**Item 15: 10C source model**
+- *Original:* "Train on the source site as in Phase 9A" (§5), with no model named.
+- *Amended:* **PRIMARY:** mean palpebral CIELAB + ridge, the model with the +0.192
+  within-site specificity gain in Phase 9A. **SECONDARY:** the image CNN from Phase 9A,
+  and the best 10A image model if it differs. **Only the primary decides the 10C
+  verdict.**
+- *Reason:* §8 issue 15.
+- *Effect:* **HARDER.** The deciding model is the one with the strongest within-site
+  screening signal, which gives transfer its best chance.
+
+**Item 16: check 9 input contract**
+- *Original:* "Candidate check 9: decision curve. FAIL if net benefit does not exceed the
+  demographics-only model over the declared range (0.10–0.40)." (§6)
+- *Amended:*
+  - Add an **OPTIONAL column `y_score`** (probability of anaemia, 0–1) to the audit input
+    contract. **If it is absent**, check 9 derives P(anaemic) from `y_pred` and sex using
+    the **item-8 rule**, with **cross-fitting inside the check**.
+  - Check 9 **fits its own demographics-only model** on the available demographic
+    columns, as check 3 does.
+  - **INSUFFICIENT_DATA if:** there is no sex column and no `y_score`, OR there are fewer
+    than 10 anaemic subjects, OR fewer than 10 non-anaemic subjects.
+  - **The verdict uses the item-9 criterion.**
+- *Reason:* §8 issue 16.
+- *Effect:* **NEUTRAL.** This concerns the audit tool, not the claim.
+
+**Item 17: check 9 shipping bar**
+- *Original:* "Check 9 must pass the same validation protocol as checks 1–8 … the
+  negative-control false-positive rate measured and reported" (§6), with no ceiling.
+- *Amended:* Check 9 ships **only if all three hold**:
+  - its **negative-control false-positive rate is ≤ 5% over at least 40 negative-control
+    runs**;
+  - it **detects 100% of its own injected faults**, at minimum a no-signal model, a
+    disguised demographics-only model, and a prevalence-miscalibrated model;
+  - **checks 1–8 reproduce their existing validation results unchanged** (19/19 known
+    verdicts, 13/13 faults).
+- *Reason:* §8 issue 17.
+- *Effect:* **NEUTRAL.** This concerns the audit tool, not the claim.
+
+**Tally:** EASIER 3 (items 5, 7, 14), HARDER 10 (items 1, 2, 3, 6, 9, 10, 11, 12, 13, 15),
+NEUTRAL 4 (items 4, 8, 16, 17).

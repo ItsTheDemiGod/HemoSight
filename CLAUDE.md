@@ -37,7 +37,8 @@ that starts 10A must amend that test and this line together.)*
 | | |
 | --- | --- |
 | Phases complete | 0, 1, 1.5, 2, 2.5, 3 (closed at gate), 3.5 (closed at gate), 4, 4.5, 5, 6, 6.5, 7, 8A, 8B, 9A, 9B, 9C, 9D, 9E, 9F |
-| Phase 10 (opened 2026-12-03) | 10.0 Groundwork ✅. **10A model breadth, 10B clinical utility, 10C cross-site recalibration, 10D audit check 9: not started.** Thresholds in `docs/PREREG_PHASE10.md` |
+| Phase 10 (opened 2026-12-03) | 10.0 Groundwork ✅; 10.0a Amendment 1 ✅ (all 17 §8 issues resolved, `docs/PREREG_PHASE10.md` §9). **10A model breadth, 10B clinical utility, 10C cross-site recalibration, 10D audit check 9: not started.** Thresholds in `docs/PREREG_PHASE10.md` |
+| Next | **Next: 10A, after Amendment 1.** |
 | Open plan items | **4**: Phase 10's 10A–10D. In phases 0–9F every unticked box is 🔴 SUPERSEDED or ⛔ BLOCKED; the gate or blocker is in its phase's summary |
 | Imaging arm | 🔴 **CLOSED, FINAL**: four representations refuted, each with a measured mechanism. Phase 9A: within site the image beats site+sex+age (+0.192 specificity at matched sensitivity, CI [+0.114, +0.276]); cross-site it **flags 27 of 68 anaemic subjects and misses 41** (sensitivity 0.397, 95% CI [0.278, 0.514]). Not deployable, for the cross-site reason |
 | PPG arm | 🔴 **NOT VIABLE**: negative R²; sex alone beats it by 30%. As a screening task NNS is 15.8 vs 14.0 for referring everybody |
@@ -731,6 +732,8 @@ is confirmed with `scripts/check_gpu.py` before 10A. Results go to
 `data/interim/phase10*/` and `reports/`.
 
 - [x] 10.0 Groundwork: CLAUDE.md condensed (phases 0–9 detail archived verbatim), stale items fixed, the 2026-09-25 rename pass logged, Phase 10 pre-registered and committed before any code
+- [x] 10.0a Pre-registration Amendment 1 (all 17 §8 issues resolved, committed before any 10A code)
+  ➡ Owner decisions, with original wording and effect on claim survival per item: `docs/PREREG_PHASE10.md` §9, Amendment 1.
 - [ ] 10A Model breadth: colour-feature, fine-tuned CNN and frozen foundation-model families, each ± site + age + sex, on the Phase 6.5 / Phase 4 folds vs the same demographic baselines
 - [ ] 10B Clinical utility: decision curves (net benefit, thresholds 0.10–0.40), Bland–Altman limits of agreement, categorical NRI vs demographics-only, calibration per site
 - [ ] 10C Cross-site recalibration: threshold-only and intercept + threshold, on n = 10 / 20 / 30 target-site subjects, both directions

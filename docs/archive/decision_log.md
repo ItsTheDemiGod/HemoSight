@@ -1991,3 +1991,91 @@ session's permitted edits.
 **Consequences.** CLAUDE.md gains a Phase 10 section in section 6 (10.0 ticked once the
 CLAUDE.md tests passed; 10A–10D unticked), a CURRENT STATE update and a section 9 routing
 row. No analysis code, results JSON, report, app code or test changed.
+
+### 2026-12-03 — PREREG Phase 10 Amendment 1: owner resolved all 17 §8 issues before any Phase 10 code; drafted stopping rules approved
+
+**Decision.** The owner decided all 17 open issues that `docs/PREREG_PHASE10.md` §8
+recorded at freeze. The decisions are written into §9 of that file as **Amendment 1**, one
+item per issue. Each item gives the original wording, the amended rule, the reason, and its
+effect on claim survival (EASIER / HARDER / NEUTRAL). The four stopping rules marked
+*[drafted at freeze]* are approved as written. **This is committed and pushed before any
+Phase 10A code exists.** At this commit nothing under `scripts/` or `src/` mentions phase
+10, and no `data/interim/phase10*/` or `reports/phase10*` exists.
+
+**The frozen text is untouched.** §1–§8 stay as frozen in `2502231`, with two kinds of
+addition: one "→ Resolved by Amendment 1, §9 item N." line under each §8 issue, and an
+"[approved by owner 2026-12-03, Amendment 1]" tag on each drafted stopping rule. A check
+confirmed that deleting exactly those additions and the new §9 text gives back the
+`2502231` file byte for byte. Where Amendment 1 conflicts with §1–§8, Amendment 1 governs.
+
+**One line per item.**
+1. PPG families: Phase 4 hand-crafted features with ridge / RF / GBM; the Phase 4.5 deep
+   model; a small 1D-CNN on the 50 Hz z-scored windows. Each family also gets "+ age +
+   sex". *(HARDER)*
+2. Permutations: cheap families 1,000 per comparison, with embeddings extracted once.
+   Fine-tuned networks get 400 permutations (1 seed, fixed selected hyperparameters), run
+   only when the marginal CI lower bound is > 0. A triggered test left unfinished is
+   UNRESOLVED and counts against the claim. *(HARDER)*
+3. BH (q = 0.05) on per-comparison permutation p-values, per arm. The selection-aware p
+   over cheap families is secondary. *(HARDER)*
+4. Gate = BH-adjusted p < 0.05 AND marginal CI lower bound > 0; Bonferroni CIs reported
+   alongside only. *(NEUTRAL)*
+5. Clinically useful = MAE < 1.0 AND improvement ≥ 0.25 g/dL with CI lower bound > 0, in
+   both arms. *(EASIER: binding on PPG only, where it means MAE ≤ 0.581)*
+6. ResNet-18 re-run under inner CV: lr {1e-4, 3e-4} × epochs {15, 30}, one inner split,
+   largest batch that fits the GPU. The Phase 6.5 1.301 is kept as historical.
+   *(HARDER)*
+7. Nested stacking for fine-tuned "+ demographics" variants; cheap models take
+   demographics as features. The Phase 6.5 leak is noted. *(EASIER relative to the frozen
+   construction)*
+8. P(anaemic) = logistic regression of WHO status on predicted Hb + sex, cross-fitted on
+   the training fold. Residual-distribution conversion as sensitivity analysis only.
+   *(NEUTRAL)*
+9. Decision curve: 31-point grid, standardised net benefit, mean difference vs the best
+   comparator ≥ 0.05 with bootstrap CI lower bound > 0. Imaging decided cross-site, PPG
+   within-dataset. Replaces the 0.02 rule. *(HARDER)*
+10. Bland–Altman: LoA half-width ≤ 2.46 g/dL and |bias| ≤ 0.5 g/dL; best model = lowest
+    pooled OOF MAE. *(HARDER)*
+11. NRI at the Phase 9A operating point; a CI lower bound > 0 counts against the claim.
+    Calibration is descriptive, on item-8 probabilities. *(HARDER)*
+12. 10C samples n_pos = n_neg ∈ {5, 10, 15}, primary 15 + 15; threshold = k-th lowest
+    anaemic score, k = floor(0.1·n_pos) + 1; evaluation sizes reported as a limitation.
+    *(HARDER)*
+13. Recalibration (b) = intercept-only logistic recalibration, then the source operating
+    point p\*. *(HARDER)*
+14. Calibration-draw variability named as such. Inference by nested 200 × 200 resampling;
+    the lower-bound condition uses its 2.5th percentile. *(EASIER)*
+15. 10C primary source model = mean palpebral CIELAB + ridge; the CNN and the best 10A
+    image model are secondary. *(HARDER)*
+16. Check 9: optional `y_score`, item-8 derivation if absent, its own demographics model,
+    INSUFFICIENT_DATA rules, item-9 criterion. *(NEUTRAL)*
+17. Check 9 ships only with negative-control FPR ≤ 5% over ≥ 40 runs, 100% of its own
+    injected faults detected, and checks 1–8 unchanged (19/19, 13/13). *(NEUTRAL)*
+
+**Tally.** EASIER 3 (5, 7, 14), HARDER 10, NEUTRAL 4.
+
+**Rationale.** The 17 issues were recorded at freeze precisely so they could be settled
+before any result existed. Settling them now, in a commit that predates all Phase 10
+code, keeps them pre-registration decisions rather than post-hoc choices.
+
+**Alternatives considered.** Leaving issues open and reporting the choice made in each
+sub-phase's results, as §8 permitted. Not chosen: the owner preferred to fix every rule
+before 10A.
+
+**Noticed while recording, not resolved (passed to the owner).** A reviewer pass found
+further gaps; they are listed for the owner and nothing here changes them. The material
+ones:
+- The approved §5 stopping rule still says "exactly n = 10, 20 and 30", while item 12
+  sets class counts of 5, 10 and 15.
+- Item 12's threshold rule does not guarantee sensitivity ≥ 0.90 on the evaluation set,
+  which the recovery rule refers to.
+- Item 13's intercept recalibration is fitted on a balanced 15 + 15 sample, so it
+  estimates a 50% prevalence rather than the target site's.
+- Item 10's Bland–Altman test has no demographic comparator, so a PPG "+ age + sex"
+  variant could meet it on demographics alone.
+- Triggered permutations for nested "+ demographics" variants of fine-tuned CNNs may be
+  computationally out of reach, so under item 2 they would be UNRESOLVED.
+
+**Consequences.** `docs/PREREG_PHASE10.md` §9 now carries Amendment 1. CLAUDE.md's Phase
+10 section gains a ticked "10.0a" line and a pointer, and CURRENT STATE notes that 10A is
+next. No code, data, report or test changed.
