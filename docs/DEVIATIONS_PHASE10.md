@@ -138,3 +138,28 @@ its hash is recorded in the DECISION LOG entry of the same date.
 ---
 
 ## NOTES (append-only, dated)
+
+**2026-12-03: Gate A (D3).** **D3 triggered: no.** One training step of the unmodified
+Phase 9A ResNet-18 (`icnn.build_model`, `AdaptiveAvgPool2d` intact) ran in deterministic
+mode on torch 2.14.0+cu126 without error, using real crops and labels permuted with
+seed 12345. No metric was computed. `jobs.SPATIAL_MEAN_POOL` stays `False`, so the
+architecture is exactly Phase 9A's. (`scripts/runner_gates_phase10.py gate-a`)
+
+**2026-12-03: Gate B (D10).** Shuffled labels (seed 12345), Italy-trained unit, seed
+value 20260911. Max |prediction difference| over all 216 subjects:
+- one run stopped after epoch 12 by `--max-epochs-this-session` and resumed in a new
+  process to epoch 30, vs an uninterrupted 30-epoch run: **0.000e+00 g/dL**;
+- the uninterrupted run repeated: **0.000e+00 g/dL**.
+
+**PASS** at the 1e-5 g/dL tolerance; both are bit-identical. The first attempt crashed on
+resume, because loading the checkpoint with `map_location=cuda` moved the saved CPU RNG
+states onto the GPU. The checkpoint is now loaded to the CPU, and the gate was re-run
+from scratch. (`data/interim/phase10_task1/gates/gate_b.json`)
+
+**2026-12-03: D9 clarification.** The register says the random draws "differ from 9A".
+In the implementation they do **not**. Data order and every augmentation draw come from
+the same seeded **CPU** `torch.Generator` that `fit_one` uses, consumed in the same
+sequence (`icnn._augment`, unchanged). So the draw sequence is identical to Phase 9A's.
+What differs is where the arithmetic runs: the flip, crop and bilinear resize run on the
+GPU-resident tensor instead of on CPU copies, and the kernels are deterministic. This is
+closer to Phase 9A than declared. The D9 entry stands unedited.
