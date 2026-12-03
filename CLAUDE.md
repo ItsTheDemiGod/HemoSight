@@ -24,22 +24,36 @@ Full detail: `docs/archive/CLAUDE_phases_0-9_detail.md` §CURRENT STATE.
 **Active phase: none — the project is RE-OPENED (2026-12-03) for Phase 10, which sits
 between sub-phases.** Phase 10, *clinical-utility fortification*, makes the central
 claim "statistically real but clinically useless" independent of any one model and of
-MAE alone. **10.0 Groundwork is complete. 10A has not started and waits for the
-owner.** Every 10A–10D threshold is frozen in **`docs/PREREG_PHASE10.md`**, committed
-before any Phase 10 code existed. §8 of that file lists 17 open issues found at freeze,
-for the owner to settle before the sub-phase each one affects. This supersedes the
+MAE alone. **10.0 Groundwork, Amendment 1 and Amendment 2 (the final amendment) are
+complete; Task 1 (reproducibility) is next and has not started.** Every Phase 10
+threshold is frozen in **`docs/PREREG_PHASE10.md`**, committed before any Phase 10
+analysis code existed; §9 holds Amendment 1 (the 17 freeze issues) and Amendment 2,
+after which problems are reported as dated DEVIATIONS, never as amendments. This supersedes the
 earlier "nothing further should be built" position by the owner's decision (DECISION
 LOG 2026-12-03). Phases 0–9F remain closed and unchanged. Flutter (original-plan
 Phase 10) remains 🔴 SUPERSEDED. *(The words "Active phase: none" are asserted by
 `tests/test_docs.py::test_closed_phase_predeclarations_are_not_inline`. The session
-that starts 10A must amend that test and this line together.)*
+that starts Task 1 must amend that test and this line together.)*
+
+**Paper direction (owner decision, 2026-12-03; DECISION LOG "Paper direction set").** The
+target is a journal paper.
+- **Working title (PROVISIONAL, final only after 10C):** "Smartphone and PPG anaemia
+  screening adds little beyond age, sex and site, and fails across hospitals."
+- **It leads with two findings:** (1) demographic baselines match or beat the models;
+  (2) the models do not transfer across sites. The audit harness is supporting material.
+  The physics/sclera work (Phases 2–3.5) is background only.
+- **DO NOT:** no more physics work; no new PPG experiments (no new PPG model training);
+  no expansion of the literature audit; no Flutter app.
+- **Wording rule (Amendment 2, A2-1):** "adds little" and "does not transfer" may be
+  stated only for NOT USEFUL outcomes; INCONCLUSIVE is reported as "underpowered; cannot
+  rule out a useful effect".
 
 | | |
 | --- | --- |
 | Phases complete | 0, 1, 1.5, 2, 2.5, 3 (closed at gate), 3.5 (closed at gate), 4, 4.5, 5, 6, 6.5, 7, 8A, 8B, 9A, 9B, 9C, 9D, 9E, 9F |
-| Phase 10 (opened 2026-12-03) | 10.0 Groundwork ✅; 10.0a Amendment 1 ✅ (all 17 §8 issues resolved, `docs/PREREG_PHASE10.md` §9). **10A model breadth, 10B clinical utility, 10C cross-site recalibration, 10D audit check 9: not started.** Thresholds in `docs/PREREG_PHASE10.md` |
-| Next | **Next: 10A, after Amendment 1.** |
-| Open plan items | **4**: Phase 10's 10A–10D. In phases 0–9F every unticked box is 🔴 SUPERSEDED or ⛔ BLOCKED; the gate or blocker is in its phase's summary |
+| Phase 10 (opened 2026-12-03) | 10.0 Groundwork ✅; 10.0a Amendment 1 ✅ (all 17 §8 issues resolved, `docs/PREREG_PHASE10.md` §9); 10.0b Amendment 2 ✅ (final). **Task 1, 10C, 10A, 10C add-on, 10B, external re-implementation audit, 10D, 10E (conditional): not started.** Thresholds in `docs/PREREG_PHASE10.md` |
+| Next | **Next: Task 1 reproducibility (Amendment 2, A2-15), then 10C.** |
+| Open plan items | **10**: Phase 10's revised task list (section 6), 10E conditional on data access. In phases 0–9F every unticked box is 🔴 SUPERSEDED or ⛔ BLOCKED; the gate or blocker is in its phase's summary |
 | Imaging arm | 🔴 **CLOSED, FINAL**: four representations refuted, each with a measured mechanism. Phase 9A: within site the image beats site+sex+age (+0.192 specificity at matched sensitivity, CI [+0.114, +0.276]); cross-site it **flags 27 of 68 anaemic subjects and misses 41** (sensitivity 0.397, 95% CI [0.278, 0.514]). Not deployable, for the cross-site reason |
 | PPG arm | 🔴 **NOT VIABLE**: negative R²; sex alone beats it by 30%. As a screening task NNS is 15.8 vs 14.0 for referring everybody |
 | Conventional CNN baseline (§3) | ✅ ResNet-18, Phase 6.5: MAE 1.301, MARGINAL; site + sex + age alone 1.273 |
@@ -319,7 +333,7 @@ and `reports/phase1_summary.md`.
 | `nus8` | NUS 8-camera color constancy benchmark. Linear PNGs, colorchecker masks, ground-truth illuminant `.mat` per camera. | Validates N1 |
 | `SBVPI` | High-resolution periocular sclera segmentation dataset. No Hb labels. | Sclera segmentation |
 | `MOBIUS` | Mobile sclera segmentation. **3 phones × 3 lighting × 100 subjects**, recoverable from filenames. No Hb. | **N1b** and N5 device axis |
-| `CP-AnemiC dataset` | Conjunctival pallor, Ghana, children 6–60 months. Hb present but **REJECTED** (Phase 1.5). Contained inside the Ghana conjunctiva set. | Binary label only |
+| `CP-AnemiC dataset` | Conjunctival pallor, Ghana, children 6–60 months. Hb present but **REJECTED** (Phase 1.5). Contained inside the Ghana conjunctiva set. The audit used **Version 1**; Version 2 (Mendeley, Sept 2026) was later removed at the authors' request. | Binary label only |
 | `Application of Machine Learning ... Conjunctiva image Dataset from Ghana` | Ghana conjunctiva (Mendeley `nt7r8hv2pz`). Superset of CP-AnemiC. No Hb. | Binary label only |
 | `Detection of Anemia using Colour of the Fingernails Image Datasets from Ghana` | Ghana fingernails (Mendeley `2xx4j3kjg2`). Shares a participant roster with the conjunctiva set. No Hb. | Nail modality (N6), binary only |
 | `dataset anemia` | **CONFIRMED Eyes-Defy-Anemia** (Phase 1). 218 subjects across India (95) and Italy (123); full photographs plus palpebral/forniceal masks; Hb in per-site `.xlsx`. | Conjunctiva, the ONLY cross-site Hb data (N1) |
@@ -365,7 +379,7 @@ data and was deleted. See `reports/phase1_data_audit.md` and
 - **Mobile (later phase):** Flutter, located at `C:\src\flutter` (original-plan Phase 10, 🔴 SUPERSEDED; nothing built)
 - **Experiment tracking:** local, file-based. No cloud services requiring accounts.
 - **Platform:** Windows. Use Windows-compatible paths and commands throughout.
-- **GPU:** NVIDIA GeForce RTX 4060 Laptop GPU, **8 GB VRAM** (8188 MiB), driver 610.62.
+- **GPU:** NVIDIA GeForce RTX 4060 Laptop GPU, **8 GB VRAM** (8188 MiB), driver 621.24 *(610.62 when first recorded; updated 2026-12-03)*.
   PyTorch must be installed from the CUDA index
   (`--index-url https://download.pytorch.org/whl/cu126`); the default PyPI index
   serves a CPU-only wheel on Windows and must never be used here.
@@ -725,8 +739,8 @@ and its output exists on disk.
 **Goal.** Make the central claim "statistically real but clinically useless" independent
 of any one model and of MAE alone. **Every question, procedure, metric, pass/fail
 threshold, interpretation rule and stopping rule is in `docs/PREREG_PHASE10.md`**, frozen
-at the commit that added it, before any Phase 10 code existed. Its §8 lists 17 open
-issues found at freeze, for the owner to settle before the sub-phase each one affects.
+at the commit that added it, before any Phase 10 code existed. Its §8 issues were
+settled by Amendment 1, and Amendment 2 (final) set the order and rules below.
 Not to be confused with original-plan Phase 10 (Flutter, 🔴 SUPERSEDED, below). The GPU
 is confirmed with `scripts/check_gpu.py` before 10A. Results go to
 `data/interim/phase10*/` and `reports/`.
@@ -734,10 +748,18 @@ is confirmed with `scripts/check_gpu.py` before 10A. Results go to
 - [x] 10.0 Groundwork: CLAUDE.md condensed (phases 0–9 detail archived verbatim), stale items fixed, the 2026-09-25 rename pass logged, Phase 10 pre-registered and committed before any code
 - [x] 10.0a Pre-registration Amendment 1 (all 17 §8 issues resolved, committed before any 10A code)
   ➡ Owner decisions, with original wording and effect on claim survival per item: `docs/PREREG_PHASE10.md` §9, Amendment 1.
-- [ ] 10A Model breadth: colour-feature, fine-tuned CNN and frozen foundation-model families, each ± site + age + sex, on the Phase 6.5 / Phase 4 folds vs the same demographic baselines
-- [ ] 10B Clinical utility: decision curves (net benefit, thresholds 0.10–0.40), Bland–Altman limits of agreement, categorical NRI vs demographics-only, calibration per site
-- [ ] 10C Cross-site recalibration: threshold-only and intercept + threshold, on n = 10 / 20 / 30 target-site subjects, both directions
+- [x] 10.0b Pre-registration Amendment 2 (final): three-outcome rule, paper direction, revised order, Task 1 and conditional 10E pre-declared, GPU timing benchmark (timing only, shuffled labels)
+  ➡ `docs/PREREG_PHASE10.md` §9, Amendment 2. Order and wording changed by DECISION LOG 2026-12-03 "Paper direction set"; the 10A–10D task wording below keeps its original text, updated only where Amendment 2 changed it.
+- [ ] Task 1 Reproducibility: deterministic 10-seed cross-site image CNN, both directions (A2-15); regenerate all reports from saved JSON; resolve the 1.107 / 1.113 and 0.171 / 0.165 mismatches
+- [ ] 10C Cross-site recalibration: threshold-only and prior-shift, on 10 + 10 target-site subjects (5 + 5 and 15 + 15 secondary), both directions; primary model mean CIELAB + ridge (A2-4 to A2-6) *(was: "threshold-only and intercept + threshold, on n = 10 / 20 / 30")*
+- [ ] 10A Model breadth: colour-feature, fine-tuned CNN (ResNet-18, EfficientNet-B0) and frozen foundation-model families, each ± site + age + sex, on the Phase 6.5 folds vs the same demographic baselines; image only, no PPG training (A2-2, A2-8)
+- [ ] 10C add-on: the best 10A image model under the identical 10C rules; never changes the primary 10C verdict (A2-3)
+- [ ] 10B Clinical utility: decision curves (net benefit, thresholds 0.10–0.40), Bland–Altman limits of agreement, categorical NRI vs demographics-only, calibration per site; PPG from saved out-of-fold predictions only
+- [ ] External re-implementation audit (its own pre-declaration file, committed before its script runs)
 - [ ] 10D Audit check 9: decision-curve check, shipped only after passing the checks-1–8 validation protocol
+- [ ] 10E (CONDITIONAL on legitimate data access): external third site, Faridabad dataset, doi:10.21227/n7km-nr64, frozen in A2-16 before any download
+- [ ] Publication cleanup
+- [ ] Paper outline
 
 ### Phase 6 (original plan): Conformal prediction and abstention (N4)
 

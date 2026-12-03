@@ -2079,3 +2079,106 @@ ones:
 **Consequences.** `docs/PREREG_PHASE10.md` §9 now carries Amendment 1. CLAUDE.md's Phase
 10 section gains a ticked "10.0a" line and a pointer, and CURRENT STATE notes that 10A is
 next. No code, data, report or test changed.
+
+### 2026-12-03 — Paper direction set; PREREG Phase 10 Amendment 2 (final amendment)
+
+**Decision.** The owner set the paper's direction and froze the last amendment to the
+Phase 10 thresholds. The full text is in `docs/PREREG_PHASE10.md` §9, "Amendment 2
+(2026-12-03)". It opens with a LAST-AMENDMENT RULE: any later problem is reported as a
+dated DEVIATION in the affected sub-phase's results and is never applied as a further
+amendment. **Committed and pushed before any Phase 10 analysis code or result exists.**
+
+**Paper direction, verbatim from the owner:**
+- Working title (provisional, final only after 10C): "Smartphone and PPG anaemia screening
+  adds little beyond age, sex and site, and fails across hospitals."
+- The paper leads with two findings: (1) demographic baselines match or beat the models;
+  (2) the models do not transfer across sites. The audit harness is supporting material.
+  The physics/sclera work (Phases 2–3.5) is background only: no more physics work.
+- No new PPG experiments (no new PPG model training). No expansion of the literature
+  audit. No Flutter app.
+- Revised task order: Task 1 reproducibility (deterministic 10-seed cross-site CNN +
+  report regeneration) → 10C → 10A (then a short 10C add-on for the best 10A image model)
+  → 10B → external re-implementation audit (own pre-declaration later) → 10D check 9 →
+  publication cleanup → paper outline. Conditional Phase 10E (external third site) runs
+  only if access to the dataset is obtained.
+
+**One line per item.**
+- A2-1: three outcomes (USEFUL / NOT USEFUL / INCONCLUSIVE). Margins: 0.25 g/dL (10A),
+  0.05 sNB (10B), 0.10 specificity (10C, 10E). "Adds little" / "does not transfer" only
+  for NOT USEFUL. *(HARDER)*
+- A2-2: Amendment 1 item 1 withdrawn; no PPG retraining. 10B PPG uses the saved
+  out-of-fold predictions in `data/interim/phase6/known_truth/` (found to exist).
+  *(EASIER)*
+- A2-3: Task 1 → 10C → 10A. The best-10A-image-model 10C run becomes an add-on that never
+  changes the primary verdict. *(NEUTRAL)*
+- A2-4: 10C primary calibration 10 + 10 (5 + 5 and 15 + 15 secondary). The §5 sizes are
+  marked superseded. Evaluation leaves 13 Italian anaemic and 17 Indian non-anaemic.
+  *(NEUTRAL)*
+- A2-5: recalibration (b) = prior-shift offset using observed site prevalences, then the
+  source p\*; no calibration sample. Replaces Amendment 1 item 13. *(HARDER)*
+- A2-6: three-outcome 10C recovery rule with a 0.85 sensitivity floor. USEFUL in either
+  direction counts against the claim; "does not transfer" needs both directions × both
+  methods NOT USEFUL. *(HARDER)*
+- A2-7: 10A inner CV = 5-fold subject-grouped, for both tuning and inner OOF predictions.
+  *(HARDER)*
+- A2-8: ResNet-50 dropped. Image families are colour + ridge / RF / GBM, ResNet-18,
+  EfficientNet-B0, and DINOv2 ViT-S/B + CLIP ViT-B/32; each ± site + age + sex.
+  *(EASIER)*
+- A2-9: a triggered permutation test recomputes the observed statistic under the null's
+  procedure (5 outer folds, 15 epochs, 1 seed, 400 permutations; 3-fold inner CV for
+  "+ demographics"). *(EASIER)*
+- A2-10: every triggered test must be completed, locally or on a rented GPU, in
+  resumable chunks with the hardware recorded. UNRESOLVED only as a last resort.
+  *(EASIER)*
+- A2-11: Bland–Altman also requires a narrower LoA than demographics-only, with the
+  difference CI excluding 0. *(EASIER)*
+- A2-12: imaging decision curves and NRI reported within-site and cross-site. Wording
+  "useful within a site; does not transfer" where that is the pattern. PPG within-dataset.
+  *(HARDER)*
+- A2-13: disclosure that the 0.25 g/dL margin was set after the 0.831 and Phase 6.5
+  results were known; it must appear in the paper. *(NEUTRAL)*
+- A2-14: check 9 optional `y_true_anaemic`; INSUFFICIENT_DATA without it or a sex column.
+  *(NEUTRAL)*
+- A2-15: Task 1 pre-declared:
+  - deterministic flags; determinism check of ≤ 1e-5 g/dL on a seed-0 rerun;
+  - 10 seeds, both directions, counts first;
+  - verdict-change rule;
+  - reports regenerated from saved JSON;
+  - the 1.107 / 1.113 and 0.171 / 0.165 mismatches resolved by superseding entries.
+
+  *(NEUTRAL)*
+- A2-16: conditional Phase 10E on the Faridabad dataset, frozen before any download.
+  Integrity audit first; models trained on all Eyes-Defy applied unchanged; prevalence-only
+  comparator; no tuning on 10E data. *(HARDER if run)*
+
+**Tally.** EASIER 5 (A2-2, A2-8, A2-9, A2-10, A2-11), HARDER 6, NEUTRAL 5.
+
+**The Faridabad dataset.** "Dataset for Non-Invasive Anemia Screening Using Conjunctiva,
+Palm, and Nail-Bed Images" (R Girija et al., IEEE DataPort, 2026, doi:10.21227/n7km-nr64).
+**Found by the owner's literature search on 2026-12-03; access pending; not downloaded.**
+
+**CP-AnemiC version note.** CP-AnemiC Version 2 (Mendeley, Sept 2026) was later removed at
+the authors' request. The project's audit used Version 1.
+
+**Timing benchmark.** `scripts/benchmark_gpu_timing_phase10.py` was run once, on labels
+replaced by a fixed permutation (seed 12345). It recorded only seconds per fit, per epoch
+and peak VRAM, in `logs/benchmark_gpu_timing_phase10.json` (gitignored). It feeds a
+non-binding compute table in Amendment 2. No prediction, loss value or metric was
+produced.
+
+**Rationale.** Amendment 1's fairness review found that several rules let an underpowered
+test count as support for the claim, and that some procedures conflicted. Amendment 2
+resolves those before any result exists. Declaring it the last amendment stops the
+thresholds being moved once results start to arrive.
+
+**Alternatives considered.** Further amendments as sub-phases run: rejected by the
+last-amendment rule, because results will exist from Task 1 onward. Keeping ResNet-50 and
+PPG retraining: rejected on scope and compute.
+
+**Consequences.**
+- `docs/PREREG_PHASE10.md` gains Amendment 2, plus append-only "→ Superseded by Amendment
+  2" lines under the affected §5 rules and Amendment 1 items.
+- CLAUDE.md gains the paper direction, the revised task list and a ticked 10.0b.
+- "Active phase: none" stays until Task 1 starts; it changes together with its test.
+- Driver version in CLAUDE.md §5 updated to the installed 621.24.
+- No `src/`, `app/`, `tests/`, `reports/` or `data/` file changed.
